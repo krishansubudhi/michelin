@@ -6,8 +6,8 @@ import { parseArgs } from "node:util";
 import type { Tiebreak } from "./settings.ts";
 
 /** The commands with their own --help text. */
-export type Topic = "run" | "compare" | "init";
-const TOPICS: readonly string[] = ["run", "compare", "init"];
+export type Topic = "run" | "compare" | "combine" | "init";
+const TOPICS: readonly string[] = ["run", "compare", "combine", "init"];
 
 /** Who does what in an eval; part of the overview. */
 const ROLES = `Roles:
@@ -19,6 +19,7 @@ const ROLES = `Roles:
 export const USAGE = `usage: michelin <command> [options]
   run      run CUJs against a subject and judge them (the word is optional: michelin <subject> <cuj> works too)
   compare  blind head-to-head of finished runs: judges pick the better run per shared CUJ, in both orders
+  combine  one HTML page over many finished runs: each CUJ's result, agent, time and judges' reasons
   init     write a starter michelin.json and copy the toy subject to ./subjects/toy (never overwrites)
 ${ROLES}
 Run michelin <command> --help for its flags and an example, e.g. michelin run --help.`;
@@ -60,6 +61,17 @@ export const COMPARE_USAGE = `usage: michelin compare [--judges a,b@e] [--tiebre
   -h, --help             show this help
 example: michelin compare v1=.runs/<run A id> v2=.runs/<run B id>`;
 
+/** Printed by `michelin combine --help`, and under a combine usage error. */
+export const COMBINE_USAGE = `usage: michelin combine [--out file] [--title text] <run-dir|parent-dir> [...]
+  one self-contained HTML page over many finished runs: a row per CUJ run with its result (PASS, FAIL, INFRA ERROR
+  or NO RESULT), agent, agent time, start and judges' reasons, linked to that run's report.html
+  <run-dir> ...   a run folder (holds run.json), or a parent such as .runs/<ts> whose run folders (depth <= 2) are
+                  all taken; a folder with no run shows as NO RESULT
+  --out file      where to write the page (default ./combined-report.html)
+  --title text    the page's title (default "Combined report")
+  -h, --help      show this help
+example: michelin combine .runs/2026-11-29T19-23-08-831Z .runs/2026-11-29T19-26-25-159Z --out combined.html`;
+
 /** Printed by `michelin init --help`. */
 export const INIT_USAGE = `usage: michelin init
   start a project in the current folder: writes a starter michelin.json (the toy subject and its CUJs) and copies the
@@ -70,10 +82,16 @@ example: mkdir my-evals && cd my-evals && michelin init`;
  * The help text for a command, or the overview.
  *
  * @param topic The command, e.g. "compare"; undefined for the overview.
- * @returns     RUN_USAGE, COMPARE_USAGE, INIT_USAGE, or USAGE when topic is undefined.
+ * @returns     RUN_USAGE, COMPARE_USAGE, COMBINE_USAGE, INIT_USAGE, or USAGE when topic is undefined.
  */
 export function helpText(topic?: Topic): string {
-  return topic === "run" ? RUN_USAGE : topic === "compare" ? COMPARE_USAGE : topic === "init" ? INIT_USAGE : USAGE;
+  const texts: Record<Topic, string> = {
+    run: RUN_USAGE,
+    compare: COMPARE_USAGE,
+    combine: COMBINE_USAGE,
+    init: INIT_USAGE,
+  };
+  return topic ? texts[topic] : USAGE;
 }
 
 /** The error when no CUJ is named; a UsageError, so main prints it under RUN_USAGE and exits 2, before any setup. */
@@ -127,12 +145,74 @@ function compareArgs(
 }
 
 /**
+ * The combine command's arguments, checked.
+ *
+ * @param runs   The folders after "combine", e.g. [".runs/1", ".runs/2"].
+ * @param values parseArgs values; out and title are read, e.g. {out: "combined.html"}.
+ * @returns      {command: "combine", runs, out, title}; out and title undefined unless given.
+ * @throws       A UsageError when no folder is given.
+ */
+function combineArgs(runs: string[], values: { out?: string; title?: string }) {
+  if (!runs.length) throw new UsageError("combine needs one or more run folders", "combine");
+  return { command: "combine" as const, runs, out: values.out, title: values.title };
+}
+
+/**
  * The help topic named by the first word.
  *
  * @param word The first positional, e.g. "compare"; undefined if none.
- * @returns    The word if it is run, compare or init, e.g. "compare"; else undefined.
+ * @returns    The word if it is run, compare, combine or init, e.g. "compare"; else undefined.
  */
 const helpTopic = (word: string | undefined) => (TOPICS.includes(word ?? "") ? (word as Topic) : undefined);
+
+/**
+ * Refuse --out and --title outside combine.
+ *
+ * @param values parseArgs values, e.g. {out: "c.html"}.
+ * @param topic  The command being parsed, e.g. "compare"; its help is printed with the error.
+ * @returns      values, unchanged.
+ * @throws       A UsageError when --out or --title is given.
+ */
+function noCombineFlags<V extends { out?: string; title?: string }>(values: V, topic: Topic): V {
+  if (values.out !== undefined || values.title !== undefined)
+    throw new UsageError("--out and --title are only for michelin combine", topic);
+  return values;
+}
+
+/**
+ * The run command's arguments, checked.
+ *
+ * @param positionals Every positional, e.g. ["run", "subjects/toy", "a.yaml"] or ["subjects/toy", "a.yaml"].
+ * @param values      parseArgs values, e.g. {executor: "claude-sonnet-5-5", runs: "2"}.
+ * @returns           {command: "run", subject, picked, settingsPath, judging: {all, baselines}, flags: {executor, judges, runs}}.
+ * @throws            A UsageError on a bad --runs, or --hide / --tiebreak (compare's flags).
+ */
+function runArgs(
+  positionals: string[],
+  values: {
+    settings?: string;
+    executor?: string;
+    model?: string;
+    judges?: string;
+    runs?: string;
+    "all-judges"?: boolean;
+    baseline?: string[];
+    hide?: string[];
+    tiebreak?: string;
+  },
+) {
+  if (values.hide || values.tiebreak)
+    throw new UsageError("--hide and --tiebreak are only for michelin compare", "run");
+  const [subject, ...picked] = positionals[0] === "run" ? positionals.slice(1) : positionals;
+  return {
+    command: "run" as const,
+    subject: subject as string | undefined,
+    picked,
+    settingsPath: values.settings,
+    judging: { all: values["all-judges"] ?? false, baselines: values.baseline ?? [] },
+    flags: { executor: values.executor ?? values.model, judges: values.judges, runs: parseRuns(values.runs) },
+  };
+}
 
 /**
  * Parse the runner's command line.
@@ -141,12 +221,13 @@ const helpTopic = (word: string | undefined) => (TOPICS.includes(word ?? "") ? (
  * @returns    {command: "help", topic} if --help / -h was given (topic: the first word if it is run, compare or init,
  *             else undefined); {command: "init"} for `michelin init`; for `michelin compare a b`
  *             {command: "compare", runs: ["a", "b"], settingsPath, flags: {judges, tiebreak}, hide: the --hide tokens, [] if none};
+ *             for `michelin combine a --out f --title t` {command: "combine", runs: ["a"], out: "f", title: "t"};
  *             otherwise command "run", subject (undefined if none given), picked (CUJ
  *             files, maybe []), settingsPath (undefined unless --settings is given), judging: all (true with
  *             --all-judges) and baselines (the --baseline folders in order, [] if none), and flags {executor, judges, runs};
  *             --model is a silent alias of --executor.
  * @throws     On an unknown flag; a UsageError (exit 2) on a bad --runs, compare with under two runs, or --hide
- *             outside compare.
+ *             outside compare, combine with no folder, or --out / --title outside combine.
  */
 export function parseCli(argv: string[]) {
   const { values, positionals } = parseArgs({
@@ -162,23 +243,16 @@ export function parseCli(argv: string[]) {
       baseline: { type: "string", multiple: true },
       hide: { type: "string", multiple: true },
       tiebreak: { type: "string" },
+      out: { type: "string" },
+      title: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
   if (values.help) return { command: "help" as const, topic: helpTopic(positionals[0]) };
   if (positionals[0] === "init") return { command: "init" as const };
-  if (positionals[0] === "compare") return compareArgs(positionals.slice(1), values);
-  if (values.hide || values.tiebreak)
-    throw new UsageError("--hide and --tiebreak are only for michelin compare", "run");
-  const [subject, ...picked] = positionals[0] === "run" ? positionals.slice(1) : positionals;
-  return {
-    command: "run" as const,
-    subject: subject as string | undefined,
-    picked,
-    settingsPath: values.settings,
-    judging: { all: values["all-judges"] ?? false, baselines: values.baseline ?? [] },
-    flags: { executor: values.executor ?? values.model, judges: values.judges, runs: parseRuns(values.runs) },
-  };
+  if (positionals[0] === "combine") return combineArgs(positionals.slice(1), values);
+  if (positionals[0] === "compare") return compareArgs(positionals.slice(1), noCombineFlags(values, "compare"));
+  return runArgs(positionals, noCombineFlags(values, "run"));
 }
 
 /**

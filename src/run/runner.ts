@@ -2,7 +2,7 @@
 // The runner: one program that takes a subject from construction to destruction.
 //
 //   node src/run/runner.ts subjects/toy subjects/toy/cujs/toy/country.yaml   (--help for usage; `michelin` via bin/michelin.js; a folder instead of the .yaml runs every *.yaml in it, sorted, each a fresh run)
-// Test: npm test (no LLM, ~1 s). Live: the command above (one CUJ end to end). `michelin init`: init.ts; `michelin compare`: compare.ts.
+// Test: npm test (no LLM, ~1 s). Live: the command above (one CUJ end to end). `michelin init`: init.ts; `michelin compare`: compare.ts; `michelin combine`: report/combine.ts.
 // CUJ files or folders come from the command line or michelin.json's cujs; with none it prints usage and an error to stderr and exits 2 before any setup. Steps (spec line 4):
 //   a. constructor LLM reads <subject>/setup.md, runs it                    (once; Setup, schemas.ts)
 //   b. executor LLM gets howtorun.md + one CUJ instruction       (per CUJ, killed at timeout_s; ExecutorResult; runs in a fresh temp folder, told where the repo is so howtorun's relative paths resolve)
@@ -355,7 +355,7 @@ async function runOnce(
 }
 
 /**
- * The program: parse args (init and compare go to init.ts and compare.ts), load config and CUJs, then one run per CUJ (runGroups), all `runs` times.
+ * The program: parse args (init, compare and combine go to init.ts, compare.ts and combine.ts), load config and CUJs, then one run per CUJ (runGroups), all `runs` times.
  * Holds the run lock (<tmp>/michelin-<user>/run.lock, or $MICHELIN_TMP/run.lock) for all of it, waiting for any other live run first (runlock.ts).
  * Ends with a PASS/FAIL line per CUJ and the total; exits 1 if any setup failed.
  */
@@ -364,6 +364,7 @@ async function main() {
   if (args.command === "help") return console.log(helpText(args.topic));
   if (args.command === "init") return void init(process.cwd(), PKG_ROOT);
   if (args.command === "compare") return void (await (await import("./compare.ts")).compareMain(args, llm));
+  if (args.command === "combine") return void (await import("../report/combine.ts")).combineMain(args);
   const settingsPath = args.settingsPath && resolveArg(args.settingsPath);
   const { settings, runs: times, ...file } = loadConfig({ ...args, settingsPath, cwd: process.cwd() });
   const [subject, ...picked] = pickTargets(args, file).map((p) => resolveArg(p)); // or under MICHELIN_SUBJECTS

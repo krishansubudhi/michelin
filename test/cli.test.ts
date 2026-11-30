@@ -17,8 +17,12 @@ test("the command line: subject, CUJs, --settings, --all-judges, --baseline, and
   });
   const j = parseCli(["--all-judges", "--baseline", "r1", "--baseline", "r2", "s", "a.yaml"]);
   assert.deepEqual(j?.command === "run" && j.judging, { all: true, baselines: ["r1", "r2"] });
-  assert.equal(parseCli(["--settings", "x.json", "s", "a.yaml"])?.settingsPath, "x.json");
-  assert.equal(parseCli(["--settings=x.json", "s", "a.yaml"])?.settingsPath, "x.json");
+  const s = (argv: string[]) => {
+    const r = parseCli(argv);
+    return r?.command === "run" && r.settingsPath;
+  };
+  assert.equal(s(["--settings", "x.json", "s", "a.yaml"]), "x.json");
+  assert.equal(s(["--settings=x.json", "s", "a.yaml"]), "x.json");
   assert.deepEqual(parseCli(["--help"]), { command: "help", topic: undefined });
   assert.deepEqual(parseCli(["-h", "s"]), { command: "help", topic: undefined });
   assert.deepEqual(parseCli(["run", "-h"]), { command: "help", topic: "run" });
@@ -83,6 +87,19 @@ test("michelin compare: two or more runs (dir or name=dir), --judges, --tiebreak
   assert.throws(() => parseCli(["compare", "--tiebreak", "x", "a", "b"]), usage(/--tiebreak must be speed or none/));
   assert.throws(() => parseCli(["compare"]), usage(/got 0/));
   assert.throws(() => parseCli(["--hide", "x", "s", "a.yaml"]), usage(/only for michelin compare/));
+});
+
+test("michelin combine: one or more folders, --out and --title; neither flag outside combine", () => {
+  assert.deepEqual(parseCli(["combine", "--out", "c.html", "--title", "T", ".runs/1", ".runs/2"]), {
+    command: "combine",
+    runs: [".runs/1", ".runs/2"],
+    out: "c.html",
+    title: "T",
+  });
+  assert.throws(() => parseCli(["combine"]), usage("combine needs one or more run folders"));
+  assert.throws(() => parseCli(["--out", "x", "s", "a.yaml"]), usage(/only for michelin combine/));
+  assert.deepEqual(parseCli(["combine", "-h"]), { command: "help", topic: "combine" });
+  assert.ok(helpText("combine").includes("--title") && helpText().includes("combine"));
 });
 
 test("each command's help shows only its own flags and one example; the overview has the roles", () => {

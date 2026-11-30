@@ -3,6 +3,14 @@
 // Test: node --test test/summary.test.ts
 
 /**
+ * Whether a score means every expectation passed. Pure.
+ *
+ * @param score A run.json score, e.g. "passed 2/2" (true) or "passed 1/2" (false); undefined or "" is false.
+ * @returns     True only for "passed n/n".
+ */
+export const passed = (score?: string) => /^passed (\d+)\/\1$/.test(score ?? "");
+
+/**
  * The end-of-run summary over one or more runs: one line per CUJ, then the total. Pure.
  * A CUJ that ran more than once (--runs n) keeps every run: its line names each run's score and status, and it
  * passes only when every run did.
@@ -20,7 +28,7 @@ export function summary(
     for (const id of Object.keys(r.defs))
       seen.set(id, [...(seen.get(id) ?? []), { score: r.scores[id] ?? "unjudged", status: r.cujs[id] ?? "not run" }]);
   const ids = [...seen.keys()];
-  const ok = (x: { score: string }) => /^passed (\d+)\/\1$/.test(x.score);
+  const ok = (x: { score: string }) => passed(x.score);
   const pass = (id: string) => seen.get(id)!.every(ok);
   const w = Math.max(0, ...ids.map((id) => id.length));
   const line = (id: string) => {
@@ -43,8 +51,7 @@ export function summary(
  * @returns     "CHECK PASS (passed 3/3)" when every expectation passed, "CHECK FAIL (passed 2/4)" otherwise,
  *              "CHECK FAIL (unjudged)" when there is no score.
  */
-export const checkLine = (score?: string) =>
-  `CHECK ${/^passed (\d+)\/\1$/.test(score ?? "") ? "PASS" : "FAIL"} (${score ?? "unjudged"})`;
+export const checkLine = (score?: string) => `CHECK ${passed(score) ? "PASS" : "FAIL"} (${score ?? "unjudged"})`;
 
 /**
  * The process exit code for a finished run. Pure.

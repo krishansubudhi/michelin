@@ -47,6 +47,18 @@ total: 1/2 CUJs passed
 
 `toy-name` is the must-fail control, so that FAIL is the healthy result. The report is `.runs/<runid>/<cuj-id>/report.html`.
 
+## Combine several runs
+
+```bash
+michelin combine .runs/2026-11-29T19-23-08-831Z .runs/2026-11-29T19-26-25-159Z --out combined.html
+```
+
+writes one self-contained page over many finished runs: a row per CUJ run with its subject, agent, result (PASS, FAIL,
+INFRA ERROR when setup or the agent broke, NO RESULT when there is nothing to judge), agent time and start, each
+judge's reasons folded underneath, and a link to that run's own report. The header totals them, e.g.
+`3/5 passed · 1 infra error · 1 no result`. Give run folders or a parent such as `.runs/<runid>`; `--out` sets the
+file (default `./combined-report.html`), `--title` the heading.
+
 ## Where to go next
 
 - **Write your own subject and CUJs, run them, fix failures:** tell your coding agent "Load the skill `skills/michelin/SKILL.md` and follow it." It is one markdown file in this repo and in the npm package.
