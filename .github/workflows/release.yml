@@ -1,0 +1,33 @@
+name: Release
+
+# Publishes michelin-eval to npm on a version tag (v1.2.3) with npm trusted
+# publishing (OIDC): no NPM_TOKEN secret. The npm side is configured on
+# npmjs.com > michelin-eval > Settings > Trusted Publisher, workflow release.yml.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Test and publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - run: npm test
+      - run: npm publish --provenance --access public
