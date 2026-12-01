@@ -52,3 +52,4 @@ A page that answers later (a chat, a spinner, streaming text) is not ready right
 - Refs go stale after the page changes. Take a fresh `snapshot` before using a ref again.
 - Prefer refs from the latest snapshot over guessed CSS selectors.
 - Always `close` your own session when done (never `close-all`), so the next run starts clean.
+- Every `open`, even `about:blank`, fails with "Target crashed": Chrome's own sandbox cannot start because michelin itself runs inside a sandbox. Run michelin with `PLAYWRIGHT_MCP_SANDBOX=false` in its environment.

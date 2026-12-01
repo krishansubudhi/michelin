@@ -30,7 +30,7 @@ OpenCode on Qwen 3.8 27B vs Gemma 4 26B, five SWE-bench Lite tasks, judged blind
 
 ## Quickstart
 
-Needs Node 22.18+, `python3` and the [`claude` CLI](https://docs.anthropic.com/en/docs/claude-code), logged in. Every role is a `claude -p` call with `bypassPermissions`: run subjects you don't trust in a sandbox or a VM.
+Needs Node 22.18+, `python3` and the [`claude` CLI](https://docs.anthropic.com/en/docs/claude-code), logged in. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts. Every role is a `claude -p` call with `bypassPermissions`: run subjects you don't trust in a sandbox or a VM.
 
 ```sh
 npm install -g michelin-eval
