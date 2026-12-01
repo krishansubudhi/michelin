@@ -50,3 +50,20 @@ test("summary: --runs n keeps every run of a CUJ, which passes only when every r
     ].join("\n"),
   );
 });
+
+test("summary: a CUJ that failed only on an executor error (e.g. timeout) reads INFRA, not FAIL, and is totalled", () => {
+  const def = { path: "a.yaml", instruction: "", timeout_s: 1 };
+  const run = {
+    defs: { a: def, b: def },
+    cujs: { a: "error: timeout after 20s (partial journey: 2 steps)", b: "done" },
+    scores: { a: "incomplete: passed 0/1", b: "passed 1/1" },
+  };
+  assert.equal(
+    summary([run]),
+    [
+      "INFRA  a  incomplete: passed 0/1  (error: timeout after 20s (partial journey: 2 steps))",
+      "PASS  b  passed 1/1  (done)",
+      "total: 1/2 CUJs passed · 1 infra error",
+    ].join("\n"),
+  );
+});

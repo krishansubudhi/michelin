@@ -104,14 +104,15 @@ function setupBanner(view: RunView): string {
 }
 
 /**
- * The summary tiles: pass-rate ring, expectations passed, total time, total cost, LLM calls. Pure.
+ * The summary tiles: pass-rate ring, expectations passed (errored CUJs left out), total time, total cost, LLM calls. Pure.
  *
  * @param view The run view.
  * @returns    HTML.
  */
 function tilesHtml(view: RunView): string {
   const run = view.run;
-  const all = view.cujs.flatMap((c) => c.outcomes),
+  // An errored CUJ (e.g. its executor timed out) is an infra error: its verdicts on a partial journey are not a pass rate.
+  const all = view.cujs.filter((c) => !c.status.startsWith("error")).flatMap((c) => c.outcomes),
     passed = all.filter((o) => o.pass === true).length;
   const sess = [...Object.values(view.sessions), ...view.cujs.flatMap((c) => c.sessions.map(([, s]) => s))];
   const sumMs = sess.reduce((a, s) => a + (Number(s?.ms) || 0), 0);

@@ -18,7 +18,8 @@ export const passed = (score?: string) => /^passed (\d+)\/\1$/.test(score ?? "")
  * @param runs Each run's run.json contents (defs, cujs, scores), in order.
  * @returns   e.g. "PASS  toy-country   passed 2/2  (done)\n...\ntotal: 1/2 CUJs passed"; with --runs 2 a line reads
  *            "FAIL  toy-country  1/2 runs passed: passed 2/2 (done), passed 1/2 (done)" and the total adds
- *            "(3/4 runs)". A run passes only when every expectation did ("passed n/n").
+ *            "(3/4 runs)". A run passes only when every expectation did ("passed n/n"). A CUJ whose every failing run has
+ *            an "error: ..." status (e.g. the executor timed out) reads INFRA, not FAIL, and the total adds "· 1 infra error".
  */
 export function summary(
   runs: { defs: object; cujs: Record<string, string>; scores: Record<string, string> }[],
@@ -30,6 +31,8 @@ export function summary(
   const ids = [...seen.keys()];
   const ok = (x: { score: string }) => passed(x.score);
   const pass = (id: string) => seen.get(id)!.every(ok);
+  // INFRA, not FAIL: a run that failed only because the harness broke (e.g. the executor timed out).
+  const infra = (id: string) => !pass(id) && seen.get(id)!.every((x) => ok(x) || x.status.startsWith("error"));
   const w = Math.max(0, ...ids.map((id) => id.length));
   const line = (id: string) => {
     const all = seen.get(id)!;
@@ -37,11 +40,12 @@ export function summary(
       all.length === 1
         ? `${all[0].score}  (${all[0].status})`
         : `${all.filter(ok).length}/${all.length} runs passed: ${all.map((x) => `${x.score} (${x.status})`).join(", ")}`;
-    return `${pass(id) ? "PASS" : "FAIL"}  ${id.padEnd(w)}  ${what}`;
+    return `${pass(id) ? "PASS" : infra(id) ? "INFRA" : "FAIL"}  ${id.padEnd(w)}  ${what}`;
   };
   const each = [...seen.values()].flat();
   const repeated = each.length > ids.length ? ` (${each.filter(ok).length}/${each.length} runs)` : "";
-  return [...ids.map(line), `total: ${ids.filter(pass).length}/${ids.length} CUJs passed${repeated}`].join("\n");
+  const errs = ids.filter(infra).length ? ` · ${ids.filter(infra).length} infra error` : "";
+  return [...ids.map(line), `total: ${ids.filter(pass).length}/${ids.length} CUJs passed${repeated}${errs}`].join("\n");
 }
 
 /**

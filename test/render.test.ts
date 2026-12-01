@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderReport, statusHtml } from "../src/report/render.ts";
 import { esc, fmtMs, fmtUsd } from "../src/report/html.ts";
-import { shortJudge } from "../src/report/cuj.ts";
+import { cujBody, cujPill, shortJudge } from "../src/report/cuj.ts";
 import { TAILWIND_CSS } from "../src/report/tailwind.gen.ts";
 import { compileCss } from "../scripts/build-css.ts";
 
@@ -254,4 +254,26 @@ test("run facts: a failed CUJ with no patch or session shows steps and summary, 
   assert.ok(html.includes("4 executor steps") && html.includes(esc("executor's summary: “")));
   assert.ok(!html.includes("files changed") && !html.includes("file changed"));
   assert.ok(!html.includes("took "));
+});
+
+test("a timed-out CUJ shows its partial steps labelled timed out, and a grey timed-out pill, never a fail", () => {
+  const c = {
+    ...cuj("c-slow", "error: timeout after 20s (partial journey: 1 step)"),
+    executor: { ok: false as const, error: "timeout after 20s" },
+    partial: [{ action: "run", input: "hi", got: "Hello there", ms: 900 }],
+    outcomes: [{ expectation: "greets", votes: {}, pass: false }],
+  };
+  const html = cujBody(c);
+  assert.ok(html.includes(esc("Steps so far (1, partial: timed out, counted as an infra error, not a fail)")));
+  assert.ok(html.includes("Hello there") && html.includes("1 executor step before it stopped (timed out)"));
+  assert.match(cujPill(c, "passed "), /class="pill na"[^>]*>timed out · passed 0\/1 so far</);
+});
+
+test("a timed-out CUJ's verdicts stay out of the pass rate", () => {
+  const view = liveView();
+  view.cujs = [
+    { ...cuj("z-first", "error: timeout after 20s"), outcomes: [{ expectation: "x", votes: {}, pass: false }] },
+  ] as typeof view.cujs;
+  const html = renderReport(view, now);
+  assert.ok(html.includes("No verdicts yet") && !html.includes("1 failing"));
 });

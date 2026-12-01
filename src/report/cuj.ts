@@ -9,7 +9,16 @@ import type { CujView } from "./view.ts";
 import { esc, fmtMs, pill, sessionsHtml } from "./html.ts";
 
 /**
- * A CUJ's status pill: skipped, k/n passed, or its score. Pure.
+ * How an errored CUJ stopped. Pure.
+ *
+ * @param c The CUJ view, e.g. with status "error: timeout after 20s (partial journey: 3 steps)".
+ * @returns "timed out" if its status names a timeout, else "infra error".
+ */
+const stopWord = (c: CujView) => (/timeout/.test(c.status) ? "timed out" : "infra error");
+
+/**
+ * A CUJ's status pill: skipped; grey "timed out · passed 1/2 so far" when its executor stopped early (an infra
+ * error, never a fail); k/n passed, green or red; or its score. Pure.
  *
  * @param c      The CUJ view.
  * @param prefix Text before "k/n", e.g. "passed " or "".
@@ -19,6 +28,7 @@ export function cujPill(c: CujView, prefix: string): string {
   const n = c.outcomes.length,
     passed = c.outcomes.filter((o) => o.pass === true).length;
   if (c.status.startsWith("skipped")) return pill(c.status, "na");
+  if (c.status.startsWith("error")) return pill(`${stopWord(c)}${n ? ` · ${prefix}${passed}/${n} so far` : ""}`, "na");
   return n ? pill(`${prefix}${passed}/${n}`, passed === n ? "ok" : "bad") : pill(c.score || "unjudged", "na");
 }
 
@@ -186,6 +196,7 @@ function shortReply(reply: string): string {
 
 /** The executor's step count, e.g. "4 executor steps", or "" if it saved no steps. Pure. */
 function stepsFact(c: CujView): string {
+  if (c.partial?.length) return `${count(c.partial.length, "executor step")} before it stopped (${stopWord(c)})`;
   const steps = c.executor?.ok ? c.executor.data?.steps : null;
   return Array.isArray(steps) ? count(steps.length, "executor step") : "";
 }
@@ -227,6 +238,19 @@ export function factsHtml(c: CujView): string {
 }
 
 /**
+ * The steps a failed executor logged before it stopped, under a heading that says it is partial. Pure.
+ *
+ * @param c The CUJ view.
+ * @returns HTML, or "" if there are none.
+ */
+function partialHtml(c: CujView): string {
+  const n = c.partial?.length ?? 0;
+  if (!n) return "";
+  const head = `Steps so far (${n}, partial: ${stopWord(c)}, counted as an infra error, not a fail)`;
+  return `<h3>${esc(head)}</h3>${stepsHtml(c.partial ?? [])}`;
+}
+
+/**
  * A CUJ node's body: run facts if it failed, definition, verdicts and judge errors, steps, reply, sessions. Pure.
  *
  * @param c The CUJ view.
@@ -244,6 +268,7 @@ export function cujBody(c: CujView): string {
     verdictsHtml(c, judges) +
     jerr +
     (steps.length ? `<h3>Steps (${steps.length})</h3>${stepsHtml(steps)}` : "") +
+    partialHtml(c) +
     replyHtml(c.executor) +
     (c.sessions.length ? `<h3>Sessions</h3>${sessionsHtml(c.sessions)}` : "")
   );

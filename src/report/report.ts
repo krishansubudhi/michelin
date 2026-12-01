@@ -115,6 +115,19 @@ function topFile(view: RunView, path: string, text: string): boolean {
 }
 
 /**
+ * File a CUJ's executor.json: its checked result, and the partial steps a failed executor logged (partial.ts).
+ *
+ * @param c    The CUJ's view, filled in.
+ * @param path Its path in the run, e.g. "chat-name/executor.json".
+ * @param j    Its parsed JSON, or null.
+ * @param raw  Debug list for raw replies.
+ */
+function executorFile(c: CujView, path: string, j: Loose, raw: FileText[]): void {
+  c.executor = checked<ExecutorResult>(path, j, raw);
+  if (Array.isArray(j?.partial?.steps)) c.partial = j.partial.steps;
+}
+
+/**
  * File one file of a CUJ folder into its CUJ view.
  *
  * @param c    Gets the CUJ's view; only called for a recognised file, so stray files make no CUJ.
@@ -130,7 +143,7 @@ function cujFile(c: () => CujView, path: string, text: string, raw: FileText[]):
     (c().patches ??= []).push(text);
     return false;
   }
-  if (name === "executor.json") c().executor = checked<ExecutorResult>(path, tryJson(text), raw);
+  if (name === "executor.json") executorFile(c(), path, tryJson(text), raw);
   else if (name === "verdict.json") {
     const v = tryJson(text);
     c().outcomes = Array.isArray(v) ? v.filter((o) => o && typeof o === "object") : [];

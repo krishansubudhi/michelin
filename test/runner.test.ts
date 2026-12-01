@@ -353,3 +353,18 @@ test("judging: the first judge alone by default; a baseline flip or judging.all 
   writeFileSync(join(base, "chat-one", "verdict.json"), JSON.stringify(prior));
   assert.deepEqual(await judged({ baselines: [base] }), ["J", "K"]);
 });
+
+test("an executor killed at timeout_s keeps the steps it logged to journey.jsonl as a partial journey", async () => {
+  const { ctx } = fake(happy);
+  const real = ctx.llm;
+  ctx.llm = async (m, p, o) => {
+    if (m.model !== "E") return real(m, p, o);
+    assert.match(p, /append that step as one JSON line \{action, input, got, ms\} to \S+journey\.jsonl/);
+    writeFileSync(join(ctx.dir, "chat-one", "journey.jsonl"), '{"action":"run","input":"q","got":"a","ms":3}\n{"act');
+    return { text: "", data: null, sessionId: null, ms: 7000, costUsd: null, error: "timeout after 7s" };
+  };
+  const run = await runSubject(ctx, "subj", [two[0]]);
+  assert.equal(run.cujs["chat-one"], "error: timeout after 7s (partial journey: 1 step)");
+  assert.deepEqual(read(ctx, "chat-one/executor.json").partial, { steps: [DID.steps[0]] });
+  assert.equal(run.scores["chat-one"], "incomplete: passed 1/1");
+});

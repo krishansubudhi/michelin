@@ -35,17 +35,21 @@ export type Outcome = {
  * @param expectations What must be true, e.g. ["The reply says USA."].
  * @param journey      The executor's steps, one JSON object per line.
  * @param reply        The executor's final reply.
+ * @param stopped      Why the executor stopped early, e.g. "timeout after 20s"; "" if it finished. Marks the journey partial.
  * @returns            The full judge prompt.
  */
-export function judgePrompt(expectations: string[], journey: string, reply: string): string {
+export function judgePrompt(expectations: string[], journey: string, reply: string, stopped = ""): string {
   const list = expectations.map((e, i) => `${i + 1}. ${e.trim()}`).join("\n");
+  const kind = stopped
+    ? `PARTIAL: the executor was stopped early (${stopped}); these are only the calls it made before that`
+    : "one JSON line per call made to the subject";
   return `You are a strict judge. Decide, from the evidence below only, whether each expectation holds.
 Do not run tools or look anything up. If the evidence doesn't show it, it fails.
 
 Expectations:
 ${list}
 
-Journey (one JSON line per call made to the subject):
+Journey (${kind}):
 ${journey.trim() || "(empty: nothing was logged)"}
 
 Executor's final reply:
@@ -86,26 +90,29 @@ export function tally(expectations: string[], byJudge: Record<string, Vote[] | n
 }
 
 /** The executor's evidence for the judges, or why it couldn't be read. */
-export type Evidence = { journey: string; reply: string; error?: undefined } | { error: string };
+export type Evidence = { journey: string; reply: string; stopped: string; error?: undefined } | { error: string };
 
 /**
  * Read the executor's evidence from executor.json. Missing or failed means empty evidence.
  *
  * @param out The CUJ's run folder, e.g. ".runs/<runid>/chat-name".
- * @returns   journey: steps as JSON lines; reply: the executor's reply, or why it failed;
+ * @returns   journey: steps as JSON lines (a failed executor's partial steps, partial.ts); reply: the executor's reply,
+ *            or why it failed; stopped: the executor's error, "" if it finished;
  *            or {error} if executor.json isn't valid JSON, e.g. "executor.json is not valid JSON: ...".
  */
 export function readEvidence(out: string): Evidence {
   const f = join(out, "executor.json");
-  if (!existsSync(f)) return { journey: "", reply: "" };
+  if (!existsSync(f)) return { journey: "", reply: "", stopped: "" };
   let e;
   try {
     e = JSON.parse(readFileSync(f, "utf8"));
   } catch (err) {
     return { error: `executor.json is not valid JSON: ${(err as Error).message}` };
   }
-  if (!e?.ok) return { journey: "", reply: `(executor failed: ${e?.error})` };
-  return { journey: e.data.steps.map((s: unknown) => JSON.stringify(s)).join("\n"), reply: e.data.reply };
+  const lines = (steps: unknown) => (Array.isArray(steps) ? steps.map((s) => JSON.stringify(s)).join("\n") : "");
+  if (!e?.ok)
+    return { journey: lines(e?.partial?.steps), reply: `(executor failed: ${e?.error})`, stopped: String(e?.error) };
+  return { journey: lines(e.data.steps), reply: e.data.reply, stopped: "" };
 }
 
 /**
@@ -181,6 +188,18 @@ async function callJudges(
 }
 
 /**
+ * A CUJ's score from its outcomes. Pure.
+ *
+ * @param outcomes One per expectation, e.g. from tally().
+ * @param stopped  Why the executor stopped early, e.g. "timeout after 20s"; "" if it finished.
+ * @returns        "unjudged" if any expectation has no majority; else "passed k/n", prefixed "incomplete: " when stopped.
+ */
+export function scoreOf(outcomes: Outcome[], stopped: string): string {
+  if (outcomes.some((o) => o.pass === null)) return "unjudged";
+  return `${stopped ? "incomplete: " : ""}passed ${outcomes.filter((o) => o.pass).length}/${outcomes.length}`;
+}
+
+/**
  * Score one CUJ: the first judge, then the rest only if escalate() says so (or all at once with judging.all),
  * then the votes of every judge that ran are tallied.
  *
@@ -189,7 +208,8 @@ async function callJudges(
  *                     runs alone; judging: all, or baselines whose <id>/verdict.json (id = the out folder's name) is read.
  * @param out          The CUJ's run folder, e.g. ".runs/<runid>/chat-country".
  * @param cuj          The CUJ's expectations.
- * @returns            score: "passed k/n", or "unjudged" if any expectation got no valid vote;
+ * @returns            score: "passed k/n", "incomplete: passed k/n" when the executor failed (e.g. timed out: never a
+ *                     model pass or fail), or "unjudged" if any expectation got no valid vote;
  *                     sessions: one Session per judge that ran, keyed "judge-<model>-<effort>";
  *                     error: set (and no judge called) if executor.json couldn't be read.
  *                     Writes judge-<model>-<effort>.json per judge that ran and verdict.json.
@@ -202,7 +222,7 @@ export async function judgeCuj(
 ): Promise<{ score: string; sessions: Record<string, Session>; error?: string }> {
   const ev = readEvidence(out);
   if (ev.error !== undefined) return { score: "unjudged", sessions: {}, error: ev.error };
-  const ask = { prompt: judgePrompt(expectations, ev.journey, ev.reply), n: expectations.length };
+  const ask = { prompt: judgePrompt(expectations, ev.journey, ev.reply, ev.stopped), n: expectations.length };
   const first = await callJudges(llm, all ? judges : judges.slice(0, 1), out, ask);
   const [firstVotes] = Object.values(first.votes);
   const baseline = readBaseline(baselines, basename(out), expectations);
@@ -212,8 +232,8 @@ export async function judgeCuj(
       : { sessions: {}, votes: {} };
   const outcomes = tally(expectations, { ...first.votes, ...rest.votes });
   writeFileSync(join(out, "verdict.json"), JSON.stringify(outcomes, null, 2));
-  const score = outcomes.some((o) => o.pass === null)
-    ? "unjudged"
-    : `passed ${outcomes.filter((o) => o.pass).length}/${outcomes.length}`;
-  return { score, sessions: { ...first.sessions, ...rest.sessions } };
+  return {
+    score: scoreOf(outcomes, ev.stopped),
+    sessions: { ...first.sessions, ...rest.sessions },
+  };
 }
