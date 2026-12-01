@@ -3,7 +3,7 @@
 
 import type { Session } from "../llm/models.ts";
 import type { Outcome } from "../llm/judge.ts";
-import type { Checked, Setup, Teardown, ExecutorResult, JudgeResult } from "../llm/schemas.ts";
+import type { Checked, Setup, Teardown, ExecutorResult, JudgeResult, Step } from "../llm/schemas.ts";
 
 /**
  * A file kept as plain text, e.g. {path: "llm.log", text: "..."}. A binary file has no text: kind "image" (shown as
@@ -27,6 +27,8 @@ export type CujView = {
   score: string;
   /** The executor's checked result, or null if absent. */
   executor: Checked<ExecutorResult> | null;
+  /** The steps a failed (e.g. timed-out) executor logged before it stopped, from executor.json partial; omitted if none. */
+  partial?: Step[];
   /** verdict.json: one outcome per expectation. */
   outcomes: Outcome[];
   /** Each judge's checked result, keyed "judge-<model>-<effort>". */

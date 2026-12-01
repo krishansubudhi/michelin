@@ -15,6 +15,7 @@
 //   run.json                    the typed index: subject, settings, claude version, agent under test, setup, statuses, scores, sessions, outputs, times
 //   constructor.json / destructor.json   their checked results ({ok, data} or {ok:false, error}, plus raw text)
 //   <cuj-id>/executor.json      the executor's checked result: steps [{action, input, got, ms}], reply and metrics [{name, value}]; files a step saved for the record (screenshots) sit beside it
+//   <cuj-id>/journey.jsonl      each step as the executor took it, one JSON line; on a timeout or error it lands in executor.json as partial: {steps} (partial.ts)
 //   <cuj-id>/judge-<model>-<effort>.json  each judge's checked result
 //   <cuj-id>/verdict.json       per expectation: every vote, the majority
 //   report.html                 everything above as one page (report.ts)
@@ -48,6 +49,7 @@ import { didRun, exitCode, summary } from "./summary.ts";
 import { dropScratch, makeScratch, scratchFor, scratchNote } from "./scratch.ts";
 import { acquireRunLock, lockFor } from "./runlock.ts";
 import { makeUniqueDir } from "./rundir.ts";
+import { JOURNEY, failedStatus, keepPartial } from "./partial.ts";
 
 /**
  * Build the constructor's prompt.
@@ -100,7 +102,12 @@ export const executorPrompt = (
     'Return steps: one per call you made to the program, each {action: what you did, e.g. "run"; input: what you sent; got: what it printed, verbatim and in full (never shorten it, summarise it or elide any part with "..." or "{...}": a judge sees only what you put here); ms: how long it took}.',
     'Measure ms, never estimate it: time each call as one command, /usr/bin/time -p <command> (a pipeline or cd: /usr/bin/time -p sh -c \'<commands>\'), and take ms = its "real" seconds x 1000. Never wrap a call in $(...) or $((...)): Claude Code\'s Bash guard blocks that.\n\nReturn metrics: [] unless the how-to-run above names metrics to record (cost, tokens, steps, anything); then one {name, value} per metric it names, read the way it says, value as a string (e.g. {name: "tokens", value: "48210"}).',
     `If a step needs a browser, read ${skill} first.`,
-    ...(out ? [`Save files for the record (e.g. screenshots) in ${out}; name each path in its step's got.`] : []),
+    ...(out
+      ? [
+          `Save files for the record (e.g. screenshots) in ${out}; name each path in its step's got.`,
+          `As you go, right after each call and before the next, append that step as one JSON line {action, input, got, ms} to ${join(out, JOURNEY)}, so the steps survive if you are stopped at the time limit.`,
+        ]
+      : []),
     "Then reply: a short account of what happened.",
   ].join("\n\n");
 
@@ -200,7 +207,8 @@ async function construct(ctx: Ctx, run: Run): Promise<void> {
  * @param ctx  The run context; run is the run index.
  * @param path The CUJ file; its id names the output folder.
  * @param cuj  The loaded CUJ.
- * @returns    "done", "error: <why>" (no valid result), or "unsupported: ..." (cujs.ts; no executor, no executor.json).
+ * @returns    "done", "error: <why>" (no valid result; with " (partial journey: n steps)" when its journey.jsonl kept some,
+ *             partial.ts), or "unsupported: ..." (cujs.ts; no executor, no executor.json).
  */
 async function execute(ctx: Ctx, run: Run, path: string, cuj: Cuj): Promise<string> {
   const no = unsupported(ctx.read("howtorun.md"), cuj);
@@ -217,7 +225,7 @@ async function execute(ctx: Ctx, run: Run, path: string, cuj: Cuj): Promise<stri
     timeoutS: cuj.timeout_s,
     scratch: true,
   });
-  return c.ok ? "done" : `error: ${c.error}`;
+  return c.ok ? "done" : failedStatus(c.error, keepPartial(opts.out));
 }
 
 /**

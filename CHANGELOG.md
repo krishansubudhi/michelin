@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An executor killed at its CUJ's `timeout_s` no longer loses its evidence. It appends each step to `<cuj-id>/journey.jsonl` as it goes; on a timeout or any executor error the runner keeps those steps in `executor.json` as `partial: {steps}` (malformed lines skipped), and the status reads e.g. `error: timeout after 20s (partial journey: 3 steps)`. The judges see the partial journey marked PARTIAL and the score reads `incomplete: passed k/n`; the end-of-run summary prints INFRA (not FAIL) and counts it as an infra error; report.html shows "Steps so far (n, partial: timed out ...)" with a grey "timed out" pill; `combine` lists it as an infra error.
+
 ## 0.1.3
 
 - Published to npm: `npm install -g michelin-eval`. `bin/michelin.js` is now executable in git, so `npm i -g <folder>` and `npm i -g github:krishansubudhi/michelin` no longer fail with "permission denied".

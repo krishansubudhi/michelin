@@ -222,3 +222,32 @@ test("readBaseline: the first folder with <id>/verdict.json, matched by expectat
   writeFileSync(join(empty, "c1", "verdict.json"), "{not json");
   assert.deepEqual(readBaseline([empty, base], "c1", ["Fast."]), [false], "an unreadable one is skipped");
 });
+
+test("a timed-out executor's partial journey reaches the judge marked PARTIAL, and its score is incomplete", async () => {
+  const out = mkdtempSync(join(tmpdir(), "judge-"));
+  const steps = [{ action: "run", input: "hi", got: "Hello", ms: 9 }];
+  writeFileSync(
+    join(out, "executor.json"),
+    JSON.stringify({ ok: false, error: "timeout after 20s", partial: { steps } }),
+  );
+  const ev = readEvidence(out);
+  assert.deepEqual(ev, {
+    journey: JSON.stringify(steps[0]),
+    reply: "(executor failed: timeout after 20s)",
+    stopped: "timeout after 20s",
+  });
+  let prompt = "";
+  const r = await judgeCuj(
+    async (_p, q) => ((prompt = q), res(verdicts(true, false))),
+    { judge: [{ model: "A", effort: "high" }] },
+    out,
+    {
+      expectations: ["x", "y"],
+    },
+  );
+  assert.match(
+    prompt,
+    /Journey \(PARTIAL: the executor was stopped early \(timeout after 20s\)[^\n]*\):\n\{"action":"run"/,
+  );
+  assert.equal(r.score, "incomplete: passed 1/2");
+});
