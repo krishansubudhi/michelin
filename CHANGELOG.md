@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
+- Released from GitHub Actions with npm trusted publishing (OIDC) and provenance: `.github/workflows/release.yml` publishes on a `v*.*.*` tag after `npm ci` and `npm test`, with no npm token.
+- `michelin combine <run-dir>...`: one HTML page over many finished runs, e.g. the same CUJs across several agents or models. `--out` names the file (default `./combined-report.html`), `--title` the heading.
 - An executor killed at its CUJ's `timeout_s` no longer loses its evidence. It appends each step to `<cuj-id>/journey.jsonl` as it goes; on a timeout or any executor error the runner keeps those steps in `executor.json` as `partial: {steps}` (malformed lines skipped), and the status reads e.g. `error: timeout after 20s (partial journey: 3 steps)`. The judges see the partial journey marked PARTIAL and the score reads `incomplete: passed k/n`; the end-of-run summary prints INFRA (not FAIL) and counts it as an infra error; report.html shows "Steps so far (n, partial: timed out ...)" with a grey "timed out" pill; `combine` lists it as an infra error.
 - `@playwright/cli` is now a real dependency. Michelin puts its own `playwright-cli` on the executor's PATH, and a subject whose howtorun or CUJs name `playwright-cli` or `skills/browser` fails before setup with a fix when `playwright-cli` or Google Chrome is missing. `skills/browser/SKILL.md` calls `playwright-cli`, not `npx playwright-cli`.
 
