@@ -50,6 +50,7 @@ import { dropScratch, makeScratch, scratchFor, scratchNote } from "./scratch.ts"
 import { acquireRunLock, lockFor } from "./runlock.ts";
 import { makeUniqueDir } from "./rundir.ts";
 import { JOURNEY, failedStatus, keepPartial } from "./partial.ts";
+import { prepareBrowser } from "./browser.ts";
 
 /**
  * Build the constructor's prompt.
@@ -380,6 +381,7 @@ async function main() {
   checkUniqueIds(files);
   const loaded = files.map((p) => [p, loadCuj(p)] as const);
   const groups = runGroups(loaded);
+  prepareBrowser(subject, loaded, PKG_ROOT); // fail fast on a missing browser tool; puts ours on PATH
   const runs: Run[] = [];
   const release = await acquireRunLock(lockFor(subject)); // one run per subject: setup may pick ports by scanning (runlock.ts)
   try {

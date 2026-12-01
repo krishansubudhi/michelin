@@ -7,14 +7,16 @@ description: Drive a headless browser with playwright-cli to open pages, read th
 
 ## Quick start
 
-Run every command from the michelin folder. Pick one unique session name per run (e.g. the run id) and pass `-s=<name>` on EVERY command. The browser stays open between commands until you close it, and each command prints the page state after it runs.
+Michelin puts its own copy of `playwright-cli` on PATH: call it as `playwright-cli`, never `npx playwright-cli`, which can fetch an unrelated deprecated package.
+
+Pick one unique session name per run (e.g. the run id) and pass `-s=<name>` on EVERY command. The browser stays open between commands until you close it, and each command prints the page state after it runs.
 
 ```bash
-npx playwright-cli -s=run42 open http://localhost:3000   # run42 = this run's unique session name
-npx playwright-cli -s=run42 snapshot                     # page as text; each element gets a ref like e12
-npx playwright-cli -s=run42 fill e12 'hello' --submit    # type into the input and press Enter
-npx playwright-cli -s=run42 snapshot                     # read the result
-npx playwright-cli -s=run42 close                        # end the session
+playwright-cli -s=run42 open http://localhost:3000   # run42 = this run's unique session name
+playwright-cli -s=run42 snapshot                     # page as text; each element gets a ref like e12
+playwright-cli -s=run42 fill e12 'hello' --submit    # type into the input and press Enter
+playwright-cli -s=run42 snapshot                     # read the result
+playwright-cli -s=run42 close                        # end the session
 ```
 
 ## Commands
@@ -33,7 +35,7 @@ npx playwright-cli -s=run42 close                        # end the session
 | `screenshot --filename=/tmp/page.png` | Save a picture. Add `--full-page` for the whole page                                   |
 | `close`                               | End the session                                                                        |
 
-For everything else, run `npx playwright-cli --help`.
+For everything else, run `playwright-cli --help`.
 
 ## Waiting for async replies
 
