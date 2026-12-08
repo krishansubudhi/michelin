@@ -9,8 +9,9 @@
 //
 // Test: npm test (models.test.ts, no LLM).
 
-import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, mkdtempSync } from "node:fs";
+import { type ChildProcessWithoutNullStreams, execFileSync, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { appendFileSync, closeSync, mkdtempSync, openSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Schema } from "./schemas.ts";
@@ -203,13 +204,33 @@ function callError(
 /** Seconds of grace between SIGTERM and SIGKILL when a call is stopped. */
 export const KILL_GRACE_S = 3;
 
-/** Process groups of claude CLIs still running; killed if michelin exits first, so none outlives it. */
-const live = new Set<number>();
-process.on("exit", () => live.forEach((pid) => signal([-pid, ...descendants(pid)], "SIGKILL")));
+/**
+ * Each call's run token, a fresh uuid, marks its CLI two ways that children inherit across setsid and re-parenting:
+ * this env var (found with `ps e` on linux; darwin hides other processes' env) and an open fd on tokenFile (found
+ * with lsof, darwin and linux).
+ */
+export const RUN_TOKEN = "MICHELIN_RUN_TOKEN";
+
+/**
+ * The file a call's CLI and its children hold open as fd 3. Pure.
+ *
+ * @param token The call's run token, e.g. "0b6c...-9f2e".
+ * @returns     e.g. "/tmp/michelin-run-0b6c...-9f2e".
+ */
+export const tokenFile = (token: string): string => join(tmpdir(), `michelin-run-${token}`);
+
+/** claude CLIs still running (pid -> run token); killed if michelin exits first, so none outlives it. */
+const live = new Map<number, string>();
+process.on("exit", () =>
+  live.forEach((token, pid) => {
+    signal(everything(pid, token), "SIGKILL");
+    rmSync(tokenFile(token), { force: true });
+  }),
+);
 // Ctrl-C or kill: SIGTERM every live tree, then exit (the exit hook SIGKILLs what's left), unless another handler exits.
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, () => {
-    live.forEach((pid) => signal([-pid, ...descendants(pid)], "SIGTERM"));
+    live.forEach((token, pid) => signal(everything(pid, token), "SIGTERM"));
     if (process.listenerCount(sig) === 1) process.exit(sig === "SIGINT" ? 130 : 143);
   });
 
@@ -242,6 +263,48 @@ function descendants(root: number): number[] {
 }
 
 /**
+ * Run a listing command; its stdout even when it exits non-zero (lsof exits 1 on no match).
+ *
+ * @param bin  e.g. "lsof".
+ * @param args e.g. ["-t", "/tmp/michelin-run-x"].
+ * @returns    Its stdout, or "" if it can't run.
+ */
+function list(bin: string, args: string[]): string {
+  try {
+    return execFileSync(bin, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 256 << 20 });
+  } catch (e) {
+    return String((e as { stdout?: string }).stdout ?? "");
+  }
+}
+
+/**
+ * This user's processes carrying the call's token (see RUN_TOKEN): the ones that left the tree (setsid, then
+ * re-parented to init when their parent exited).
+ *
+ * @param token The call's run token, e.g. "0b6c...-9f2e".
+ * @returns     Their pids, e.g. [4301]; [] if none or neither ps nor lsof can tell.
+ */
+function marked(token: string): number[] {
+  const tag = `${RUN_TOKEN}=${token}`;
+  const byEnv = list("ps", ["axeww", "-o", "pid=,command="])
+    .split("\n")
+    .filter((l) => l.split(/\s/).includes(tag));
+  const byFd = list("lsof", ["-t", tokenFile(token)]).split("\n");
+  return [...new Set([...byEnv, ...byFd].map((l) => parseInt(l, 10)))].filter((pid) => pid > 0 && pid !== process.pid);
+}
+
+/**
+ * Every target to signal for one call: the CLI's process group, its descendants and every process carrying its token.
+ *
+ * @param pid   The CLI's pid, which leads its process group (spawned detached).
+ * @param token The call's run token.
+ * @returns     e.g. [-4200, 4242, 4301].
+ */
+function everything(pid: number, token: string): number[] {
+  return [-pid, ...descendants(pid), ...marked(token)];
+}
+
+/**
  * Send sig to each target, ignoring ones already gone.
  *
  * @param targets Pids; a negative one is a whole process group, e.g. [-4200, 4242].
@@ -257,15 +320,20 @@ function signal(targets: number[], sig: NodeJS.Signals): void {
 }
 
 /**
- * Stop a claude CLI and everything it started: SIGTERM its process group and every descendant (an agent it ran,
- * e.g. opencode, may sit in its own session outside the group), then SIGKILL them all after KILL_GRACE_S.
+ * Stop a claude CLI and everything it started: SIGTERM its process group, every descendant (an agent it ran,
+ * e.g. opencode, may sit in its own session outside the group) and every process carrying its token (one that
+ * was already re-parented to init), then SIGKILL them all after KILL_GRACE_S.
  *
- * @param pid The CLI's pid, which leads its process group (spawned detached).
+ * @param pid   The CLI's pid.
+ * @param token The call's run token.
  */
-function killTree(pid: number): void {
-  const first = [-pid, ...descendants(pid)];
+function killTree(pid: number, token: string): void {
+  const first = everything(pid, token);
   signal(first, "SIGTERM");
-  setTimeout(() => signal([...first, ...descendants(pid)], "SIGKILL"), KILL_GRACE_S * 1000);
+  setTimeout(() => {
+    signal([...first, ...everything(pid, token)], "SIGKILL");
+    rmSync(tokenFile(token), { force: true });
+  }, KILL_GRACE_S * 1000);
 }
 
 export function llm(pick: Pick, prompt: string, opts: LlmOpts = {}): Promise<LlmResult> {
@@ -277,11 +345,20 @@ export function llm(pick: Pick, prompt: string, opts: LlmOpts = {}): Promise<Llm
   const t0 = Date.now();
   return new Promise((done) => {
     // The env var silences claude's "model isn't in this version's catalog" warning for 5.5 ids.
-    const env = { ...process.env, CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT: "1" };
+    const token = randomUUID();
+    const env = { ...process.env, CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT: "1", [RUN_TOKEN]: token };
     // The prompt goes over stdin, never argv: argv is world-readable in /proc and teardown-style sweeps match on it.
     // detached: the CLI leads its own process group, so a timeout can kill its children too.
-    const p = spawn(bin, args, { stdio: ["pipe", "pipe", "pipe"], env, cwd, detached: true });
-    if (p.pid) live.add(p.pid);
+    const mark = openSync(tokenFile(token), "w");
+    // fd 3 is a plain fd, so the types lose the pipes; stdin, stdout and stderr are pipes all the same.
+    const p = spawn(bin, args, {
+      stdio: ["pipe", "pipe", "pipe", mark],
+      env,
+      cwd,
+      detached: true,
+    }) as ChildProcessWithoutNullStreams;
+    closeSync(mark);
+    if (p.pid) live.set(p.pid, token);
     p.stdin.on("error", () => {}); // a CLI that dies before reading stdin is reported by "close", not here
     p.stdin.end(prompt);
     let out = "";
@@ -295,11 +372,12 @@ export function llm(pick: Pick, prompt: string, opts: LlmOpts = {}): Promise<Llm
     });
     const timer = setTimeout(() => {
       killed = true;
-      if (p.pid) killTree(p.pid);
+      if (p.pid) killTree(p.pid, token);
     }, timeoutS * 1000);
     p.on("close", (code) => {
       clearTimeout(timer);
       if (p.pid) live.delete(p.pid);
+      if (!killed) rmSync(tokenFile(token), { force: true }); // killTree removes it after its SIGKILL
       // CLIs print API errors to stdout and exit non-zero, so keep stdout when that happens.
       if (code !== 0) appendFileSync(logPath, `[${model}] exit ${code}: ${out}\n`);
       const r = parseCliOutput(out);

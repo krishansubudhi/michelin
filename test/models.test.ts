@@ -1,5 +1,6 @@
 // Tests for models.ts, no LLM: node --test test/models.test.ts
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -103,6 +104,30 @@ test("llm() timeout kills an agent that left the CLI's process group and ignores
     assert.match((await call).error ?? "", /timeout after 2s/);
     await new Promise((ok) => setTimeout(ok, KILL_GRACE_S * 1000 + 500));
     for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/, `pid ${pid} should be dead`);
+  } finally {
+    process.env.PATH = path;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("llm() timeout kills a setsid grandchild already re-parented to init, by its run token", async () => {
+  // The middle process forks, then exits at once: the grandchild setsid()s, ignores SIGTERM and is re-parented
+  // to pid 1 before the timeout, so neither the group kill nor the ps-tree walk can reach it; only the token can.
+  const dir = mkdtempSync(join(tmpdir(), "fake-claude-"));
+  const gc = `fork and exit; setsid(); $SIG{TERM}="IGNORE"; open F, ">${dir}/gc"; print F $$; close F; exec "sleep", "300"`;
+  writeFileSync(join(dir, "claude"), `#!/bin/sh\nperl -MPOSIX -e '${gc}' </dev/null >/dev/null 2>&1\nexec sleep 300\n`);
+  chmodSync(join(dir, "claude"), 0o755);
+  const path = process.env.PATH;
+  process.env.PATH = `${dir}:${path}`;
+  try {
+    const call = llm({ model: "claude-opus-5-5", effort: "high" }, "p", { timeoutS: 2, logPath: join(dir, "log") });
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const pid = Number(readFileSync(join(dir, "gc"), "utf8"));
+    const ppid = execFileSync("ps", ["-o", "ppid=", "-p", String(pid)], { encoding: "utf8" }).trim();
+    if (process.platform === "darwin") assert.equal(ppid, "1", "grandchild should be re-parented to launchd"); // linux may use a subreaper
+    assert.match((await call).error ?? "", /timeout after 2s/);
+    await new Promise((ok) => setTimeout(ok, KILL_GRACE_S * 1000 + 500));
+    assert.throws(() => process.kill(pid, 0), /ESRCH/, `grandchild ${pid} should be dead`);
   } finally {
     process.env.PATH = path;
     rmSync(dir, { recursive: true, force: true });
