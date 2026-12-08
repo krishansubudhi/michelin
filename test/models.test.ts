@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { command, llm, parseCliOutput, toSession } from "../src/llm/models.ts";
+import { KILL_GRACE_S, command, llm, parseCliOutput, toSession } from "../src/llm/models.ts";
 import { SETUP } from "../src/llm/schemas.ts";
 
 const base = [
@@ -78,6 +78,31 @@ test("llm() timeout kills the CLI's whole process tree, grandchildren included",
     assert.ok(pid > 0);
     await new Promise((ok) => setTimeout(ok, 200));
     assert.throws(() => process.kill(pid, 0), /ESRCH/, "grandchild sleep should be dead");
+  } finally {
+    process.env.PATH = path;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("llm() timeout kills an agent that left the CLI's process group and ignores SIGTERM", async () => {
+  // Like the executor running `opencode run` from its shell: the agent gets its own session (setsid), out of
+  // the CLI's group. Both the fake claude and its agent ignore SIGTERM, so only the SIGKILL after the grace stops them.
+  const dir = mkdtempSync(join(tmpdir(), "fake-claude-"));
+  const agent = `perl -MPOSIX -e '$SIG{TERM}="IGNORE"; setsid(); exec "sleep", "300"'`;
+  writeFileSync(
+    join(dir, "claude"),
+    `#!/bin/sh\ntrap '' TERM\necho $$ >"${dir}/parent"\n${agent} &\necho $! >"${dir}/child"\nwait\n`,
+  );
+  chmodSync(join(dir, "claude"), 0o755);
+  const path = process.env.PATH;
+  process.env.PATH = `${dir}:${path}`;
+  try {
+    const call = llm({ model: "claude-opus-5-5", effort: "high" }, "p", { timeoutS: 2, logPath: join(dir, "log") });
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const pids = ["parent", "child"].map((f) => Number(readFileSync(join(dir, f), "utf8")));
+    assert.match((await call).error ?? "", /timeout after 2s/);
+    await new Promise((ok) => setTimeout(ok, KILL_GRACE_S * 1000 + 500));
+    for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/, `pid ${pid} should be dead`);
   } finally {
     process.env.PATH = path;
     rmSync(dir, { recursive: true, force: true });

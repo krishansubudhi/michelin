@@ -200,17 +200,72 @@ function callError(
   return named;
 }
 
+/** Seconds of grace between SIGTERM and SIGKILL when a call is stopped. */
+export const KILL_GRACE_S = 3;
+
 /** Process groups of claude CLIs still running; killed if michelin exits first, so none outlives it. */
 const live = new Set<number>();
-process.on("exit", () => live.forEach(killGroup));
+process.on("exit", () => live.forEach((pid) => signal([-pid, ...descendants(pid)], "SIGKILL")));
+// Ctrl-C or kill: SIGTERM every live tree, then exit (the exit hook SIGKILLs what's left), unless another handler exits.
+for (const sig of ["SIGINT", "SIGTERM"] as const)
+  process.on(sig, () => {
+    live.forEach((pid) => signal([-pid, ...descendants(pid)], "SIGTERM"));
+    if (process.listenerCount(sig) === 1) process.exit(sig === "SIGINT" ? 130 : 143);
+  });
 
-/** SIGKILL a whole process group: the claude CLI and everything it spawned (e.g. playwright-cli browsers). */
-function killGroup(pid: number): void {
+/**
+ * Every live pid descended from root, by `ps` parent links. Take it before killing: orphans re-parent to init.
+ *
+ * @param root A pid, e.g. the claude CLI's.
+ * @returns    Children, grandchildren and so on, e.g. [4242, 4250]; [] if ps fails.
+ */
+function descendants(root: number): number[] {
+  let rows: string;
   try {
-    process.kill(-pid, "SIGKILL");
+    rows = execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8" });
   } catch {
-    // the group is already gone
+    return [];
   }
+  const kids = new Map<number, number[]>();
+  for (const [pid, ppid] of rows
+    .trim()
+    .split("\n")
+    .map((l) => l.trim().split(/\s+/).map(Number)))
+    kids.set(ppid, [...(kids.get(ppid) ?? []), pid]);
+  const out: number[] = [];
+  for (const todo = [root]; todo.length;) {
+    const next = kids.get(todo.pop()!) ?? [];
+    out.push(...next);
+    todo.push(...next);
+  }
+  return out;
+}
+
+/**
+ * Send sig to each target, ignoring ones already gone.
+ *
+ * @param targets Pids; a negative one is a whole process group, e.g. [-4200, 4242].
+ * @param sig     e.g. "SIGTERM".
+ */
+function signal(targets: number[], sig: NodeJS.Signals): void {
+  for (const t of targets)
+    try {
+      process.kill(t, sig);
+    } catch {
+      // already gone
+    }
+}
+
+/**
+ * Stop a claude CLI and everything it started: SIGTERM its process group and every descendant (an agent it ran,
+ * e.g. opencode, may sit in its own session outside the group), then SIGKILL them all after KILL_GRACE_S.
+ *
+ * @param pid The CLI's pid, which leads its process group (spawned detached).
+ */
+function killTree(pid: number): void {
+  const first = [-pid, ...descendants(pid)];
+  signal(first, "SIGTERM");
+  setTimeout(() => signal([...first, ...descendants(pid)], "SIGKILL"), KILL_GRACE_S * 1000);
 }
 
 export function llm(pick: Pick, prompt: string, opts: LlmOpts = {}): Promise<LlmResult> {
@@ -240,7 +295,7 @@ export function llm(pick: Pick, prompt: string, opts: LlmOpts = {}): Promise<Llm
     });
     const timer = setTimeout(() => {
       killed = true;
-      if (p.pid) killGroup(p.pid);
+      if (p.pid) killTree(p.pid);
     }, timeoutS * 1000);
     p.on("close", (code) => {
       clearTimeout(timer);
