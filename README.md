@@ -41,6 +41,10 @@ OpenCode on Qwen 3.8 27B vs Gemma 4 26B, five SWE-bench Lite tasks, judged blind
 
 **[Scoreboard](docs/scoreboard.md):** Claude Code, Antigravity and OpenCode on the same 11 CUJs, with the commands to rerun any row or add your own.
 
+## Free model-switch verdict (5 a week)
+
+Thinking of moving your agent to a new model? [Open a verdict request](https://github.com/krishansubudhi/michelin/issues/new?template=verdict-request.yml) with the repo, the old and new model and a task or two. We run your agent on both, judge the runs blind and post the verdict and report on the issue. Five a week, first come first served, all public.
+
 ## Why it is different
 
 - **Whole systems, real journeys.** A CUJ (one user journey test case) is a few lines of yaml: what a user does and what should be true afterwards. No harness code inside your agent.

@@ -1,0 +1,51 @@
+name: Model-switch verdict request
+description: Ask for a free blind run of your agent on its current model vs the one you want to move to.
+title: "Verdict request: <agent> from <old model> to <new model>"
+labels: ["verdict-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We take 5 of these a week, first come first served. We run your agent on a few of its real
+        tasks, once on each model, and blind judges compare the two. The verdict and the report go
+        back as a comment on this issue, so everything here is public. Don't paste secrets.
+  - type: input
+    id: agent
+    attributes:
+      label: Repo or agent URL
+      description: Where the agent lives and how to run it. A public repo with a README is best.
+      placeholder: https://github.com/you/your-agent
+    validations:
+      required: true
+  - type: input
+    id: old_model
+    attributes:
+      label: Old model
+      description: The model the agent runs on today.
+      placeholder: claude-sonnet-4-5
+    validations:
+      required: true
+  - type: input
+    id: new_model
+    attributes:
+      label: New model
+      description: The model you are thinking of switching to.
+      placeholder: gpt-5-mini
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What the agent should do
+      description: One to three real tasks a user gives it, and what counts as done. Short is fine.
+      placeholder: |
+        User asks it to fix a failing test in a small Python repo. Done = the test passes and nothing else broke.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: API keys it needs (we bring our own for common providers), sandbox needs, a deadline.
+    validations:
+      required: false
