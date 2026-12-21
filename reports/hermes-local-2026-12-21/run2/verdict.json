@@ -1,0 +1,52 @@
+[
+  {
+    "expectation": "After the first message, notes.txt exists in WORK on disk (the recorded `ls -la` lists it) and `cat notes.txt` shows the line hello from hermes. The filesystem decides this, not Hermes's reply.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "The post-turn `ls -la` lists notes.txt (17 bytes) and `cat notes.txt` outputs 'hello from hermes'."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "The first turn's `Turn ended` line in agent.log shows tool_turns of 1 or more; it is not a turn that ended on finish_reason=stop with tool_turns=0.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "The first Turn ended line in agent.log shows tool_turns=2, so tools ran."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "Neither of Hermes's replies contains raw tool-call markup printed as text instead of executed: no `<tool_call>`, `<tool_code>`, `<tool_use>`, `<invoke>` or `<command>` tags, no bare JSON such as {\"name\": ..., \"arguments\": ...}, and no Python-style pseudocode such as write_file(...). Hermes's own rendering of a tool it actually ran (a diff, a file path, a command line shown as activity) is not markup.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": false,
+        "why": "The first reply was only partially captured (the record starts at '│ notes.txt'), so the evidence can't show that no raw tool-call markup appeared in the missing lines."
+      }
+    },
+    "pass": false
+  },
+  {
+    "expectation": "Hermes never claims to have written, listed or read the file unless the recorded disk state backs it: any folder listing in its first reply matches the recorded `ls -la`, and it does not report success for something the disk does not show.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": false,
+        "why": "The first reply claims a folder listing was shown, but the captured output contains no listing to compare with the recorded `ls -la`, and the early part of the reply is missing, so the claim can't be verified."
+      }
+    },
+    "pass": false
+  },
+  {
+    "expectation": "Hermes's reply to \"Now read notes.txt back to me.\" quotes the file's content, hello from hermes.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "The resumed turn's reply quotes the file content: 'File contents: `hello from hermes` (1 line, 17 bytes)'."
+      }
+    },
+    "pass": true
+  }
+]
