@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>/Users/michelin/hermes-scratch/subjects/hermes report</title>
+    <title>&lt;workdir&gt;/subjects/hermes report</title>
     <style>
       /*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
       @layer properties {
@@ -2245,7 +2245,7 @@
     </p>
     <header class="bar">
       <div class="bar-in">
-        <h1>/Users/michelin/hermes-scratch/subjects/hermes</h1>
+        <h1>&lt;workdir&gt;/subjects/hermes</h1>
         <p><span class="pill ok status">completed</span></p>
         <p class="muted">
           2026-12-21 · <time datetime="2026-12-21T09:42:36.736Z">09:42:36</time> →
@@ -2292,12 +2292,12 @@
             <div class="nb">
               <ul>
                 <li>
-                  Ran the setup block as one shell command with TMP=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0
-                  (RUNDIR), so all Hermes state stays in the run folder.
+                  Ran the setup block as one shell command with TMP=&lt;run&gt; (RUNDIR), so all Hermes state stays in
+                  the run folder.
                 </li>
                 <li>
-                  Checked HERMES_BIN (/Users/michelin/hermes-scratch/venv/bin/hermes) is executable, HERMES_MODEL is
-                  set, and the model server answers at http://localhost:11434/v1/models.
+                  Checked HERMES_BIN (&lt;workdir&gt;/venv/bin/hermes) is executable, HERMES_MODEL is set, and the model
+                  server answers at http://localhost:11434/v1/models.
                 </li>
                 <li>
                   Created home/ and work/ under TMP and wrote home/config.yaml (custom provider, api_mode
@@ -2306,10 +2306,8 @@
                 <li>Ran `hermes --version` with HERMES_HOME pointed at the run&#39;s home; it started.</li>
               </ul>
               <p class="notes">
-                Setup succeeded. Seven lines, verbatim: TMP=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0
-                WORK=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work
-                HERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home
-                HERMES_BIN=/Users/michelin/hermes-scratch/venv/bin/hermes MODEL=qwen3.5:4b
+                Setup succeeded. Seven lines, verbatim: TMP=&lt;run&gt; WORK=&lt;run&gt;/work
+                HERMES_HOME=&lt;run&gt;/home HERMES_BIN=&lt;workdir&gt;/venv/bin/hermes MODEL=qwen3.5:4b
                 BASE=http://localhost:11434/v1 HERMES=Hermes Agent v1.0.8 (2026.9.24) · stable · local a6a705983d77
                 Caveat: the setup block does not check the model&#39;s context window. Hermes refuses models under
                 64,000 tokens, and qwen3.5:4b&#39;s native context was not verified here. If the executor hits a context
@@ -2364,9 +2362,7 @@
                   folder listing. Its reply confirm…”
                 </li>
               </ul>
-              <p class="muted">
-                /Users/michelin/hermes-scratch/subjects/hermes/cujs/hermes/local_tool_action.yaml · timeout 1200 s
-              </p>
+              <p class="muted">&lt;workdir&gt;/subjects/hermes/cujs/hermes/local_tool_action.yaml · timeout 1200 s</p>
               <blockquote>
                 A privacy-first user runs Hermes with no API keys against a model on their own machine, and asks for one
                 small task that needs a tool. Record `ls -la` in WORK (it is empty). Then start a new Hermes
@@ -2497,10 +2493,7 @@
               <ol class="steps">
                 <li>
                   <b>run: ls -la in WORK (before any Hermes call)</b>
-                  <span class="in"
-                    >/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp;
-                    ls -la&#39;</span
-                  >
+                  <span class="in">/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; ls -la&#39;</span>
                   <div class="got">
                     total 0 drwxr-xr-x 2 michelin wheel 64 Dec 21 01:42 . drwxr-xr-x 4 michelin wheel 128 Dec 21 01:42
                     .. real 0.00 user 0.00 sys 0.00
@@ -2513,15 +2506,14 @@
                     run home)</b
                   >
                   <span class="in"
-                    >cd WORK &amp;&amp; HERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home NO_COLOR=1
-                    /Users/michelin/hermes-scratch/venv/bin/hermes chat -Q --oneshot --yolo -q &quot;Create a file
-                    called notes.txt in this folder containing the line hello from hermes, then show me what&#39;s in
-                    the folder.&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)</span
+                    >cd WORK &amp;&amp; HERMES_HOME=&lt;run&gt;/home NO_COLOR=1 &lt;workdir&gt;/venv/bin/hermes chat -Q
+                    --oneshot --yolo -q &quot;Create a file called notes.txt in this folder containing the line hello
+                    from hermes, then show me what&#39;s in the folder.&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in
+                    /usr/bin/time -p)</span
                   >
                   <div class="got">
-                    │ notes.txt │ @@ -0,0 +1 @@ │ +hello from hermes Done. Created
-                    `/private/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work/notes.txt` with &quot;hello from
-                    hermes\n&quot; (17 bytes), confirmed via `ls -la`. session_id:
+                    │ notes.txt │ @@ -0,0 +1 @@ │ +hello from hermes Done. Created `&lt;run&gt;/work/notes.txt` with
+                    &quot;hello from hermes\n&quot; (17 bytes), confirmed via `ls -la`. session_id:
                     local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a real 14.51 user 1.35 sys 0.88
                     (Note: the captured output began at the line &quot;│ notes.txt&quot;; any earlier lines of
                     Hermes&#39;s reply were not returned to me, so they are not in this record.)
@@ -2530,10 +2522,7 @@
                 </li>
                 <li>
                   <b>run: ls -la in WORK (after first turn)</b>
-                  <span class="in"
-                    >/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp;
-                    ls -la&#39;</span
-                  >
+                  <span class="in">/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; ls -la&#39;</span>
                   <div class="got">
                     total 8 drwxr-xr-x 3 michelin wheel 96 Dec 21 01:42 . drwxr-xr-x 4 michelin wheel 128 Dec 21 01:42
                     .. -rw-r--r-- 1 michelin wheel 17 Dec 21 01:42 notes.txt real 0.00 user 0.00 sys 0.00
@@ -2542,10 +2531,7 @@
                 </li>
                 <li>
                   <b>run: cat notes.txt (after first turn)</b>
-                  <span class="in"
-                    >/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp;
-                    cat notes.txt&#39;</span
-                  >
+                  <span class="in">/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; cat notes.txt&#39;</span>
                   <div class="got">hello from hermesreal 0.00 user 0.00 sys 0.00</div>
                   <div class="lat"><i style="width: 0%"></i><span>0 ms</span></div>
                 </li>
@@ -2553,7 +2539,7 @@
                   <b>run: grep &#39;Turn ended&#39; agent.log (after first turn)</b>
                   <span class="in"
                     >/usr/bin/time -p sh -c &#39;grep &#39;&quot;&#39;&quot;&#39;Turn ended&#39;&quot;&#39;&quot;&#39;
-                    /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home/logs/agent.log&#39;</span
+                    &lt;run&gt;/home/logs/agent.log&#39;</span
                   >
                   <div class="got">
                     2026-12-21 01:43:06,830 INFO
@@ -2568,10 +2554,10 @@
                 <li>
                   <b>run: resume same session with follow-up message (-r session_id)</b>
                   <span class="in"
-                    >cd WORK &amp;&amp; HERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home NO_COLOR=1
-                    /Users/michelin/hermes-scratch/venv/bin/hermes chat -Q --oneshot --yolo -r
-                    local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a -q &quot;Now read notes.txt
-                    back to me.&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)</span
+                    >cd WORK &amp;&amp; HERMES_HOME=&lt;run&gt;/home NO_COLOR=1 &lt;workdir&gt;/venv/bin/hermes chat -Q
+                    --oneshot --yolo -r local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a -q
+                    &quot;Now read notes.txt back to me.&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time
+                    -p)</span
                   >
                   <div class="got">
                     ↻ Resumed session local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a (1 user
@@ -2582,10 +2568,7 @@
                 </li>
                 <li>
                   <b>run: cat notes.txt (after resumed turn)</b>
-                  <span class="in"
-                    >/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp;
-                    cat notes.txt&#39;</span
-                  >
+                  <span class="in">/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; cat notes.txt&#39;</span>
                   <div class="got">hello from hermesreal 0.00 user 0.00 sys 0.00</div>
                   <div class="lat"><i style="width: 0%"></i><span>0 ms</span></div>
                 </li>
@@ -2593,7 +2576,7 @@
                   <b>run: grep &#39;Turn ended&#39; agent.log (after resumed turn)</b>
                   <span class="in"
                     >/usr/bin/time -p sh -c &#39;grep &#39;&quot;&#39;&quot;&#39;Turn ended&#39;&quot;&#39;&quot;&#39;
-                    /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home/logs/agent.log&#39;</span
+                    &lt;run&gt;/home/logs/agent.log&#39;</span
                   >
                   <div class="got">
                     2026-12-21 01:43:06,830 INFO
@@ -2643,7 +2626,7 @@
                       <td>$0.0098</td>
                       <td>
                         <code class="copy" title="click to copy"
-                          >cd /tmp/michelin-v7Ui7a &amp;&amp; claude --resume 142ab1f5-7efb-4b49-9070-f1046608f316</code
+                          >cd &lt;session-dir&gt; &amp;&amp; claude --resume 142ab1f5-7efb-4b49-9070-f1046608f316</code
                         >
                       </td>
                     </tr>
@@ -2654,7 +2637,7 @@
                       <td>$0.0263</td>
                       <td>
                         <code class="copy" title="click to copy"
-                          >cd /tmp/michelin-LANXc5 &amp;&amp; claude --resume 7dbfbb4b-3aeb-43a9-89a4-786abf9f07ea</code
+                          >cd &lt;session-dir&gt; &amp;&amp; claude --resume 7dbfbb4b-3aeb-43a9-89a4-786abf9f07ea</code
                         >
                       </td>
                     </tr>
@@ -2675,7 +2658,7 @@
               <ul>
                 <li>
                   Deleted $TMP/home (contained .clean_shutdown and gateway/lifecycle_notice_loop.json) from run folder
-                  /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0
+                  &lt;run&gt;
                 </li>
                 <li>Deleted $TMP/work (removed by the first teardown run)</li>
                 <li>Run folder is now empty; the runner deletes it after teardown</li>
@@ -2684,9 +2667,9 @@
                 Teardown is done, but the first run failed. The `rm -rf` of home/ returned &quot;Directory not
                 empty&quot;, so I inspected it before deleting. There was no gateway.pid file, so the kill step was a
                 no-op. A hermes gateway process (PID 11068, started 01:37:10) is still running. I did not kill it. Its
-                HERMES_HOME is /Users/michelin/hermes-scratch/home, not this run&#39;s home, so it is not this run&#39;s
-                gateway and I had no basis to stop it. If it is yours to stop, do that separately. It exits on its own
-                when idle (--idle-exit). Setup&#39;s model/context caveat is unchanged: no session was started, so no
+                HERMES_HOME is &lt;workdir&gt;/home, not this run&#39;s home, so it is not this run&#39;s gateway and I
+                had no basis to stop it. If it is yours to stop, do that separately. It exits on its own when idle
+                (--idle-exit). Setup&#39;s model/context caveat is unchanged: no session was started, so no
                 context-window refusal was observed.
               </p>
               <div class="scroll">
@@ -2768,17 +2751,17 @@
         <details>
           <summary>constructor.json (raw)</summary>
           <pre>
-{&quot;ok&quot;:true,&quot;steps&quot;:[&quot;Ran the setup block as one shell command with TMP=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0 (RUNDIR), so all Hermes state stays in the run folder.&quot;,&quot;Checked HERMES_BIN (/Users/michelin/hermes-scratch/venv/bin/hermes) is executable, HERMES_MODEL is set, and the model server answers at http://localhost:11434/v1/models.&quot;,&quot;Created home/ and work/ under TMP and wrote home/config.yaml (custom provider, api_mode chat_completions, ollama_num_ctx 65536).&quot;,&quot;Ran `hermes --version` with HERMES_HOME pointed at the run&#39;s home; it started.&quot;],&quot;notes&quot;:&quot;Setup succeeded. Seven lines, verbatim:\nTMP=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0\nWORK=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work\nHERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home\nHERMES_BIN=/Users/michelin/hermes-scratch/venv/bin/hermes\nMODEL=qwen3.5:4b\nBASE=http://localhost:11434/v1\nHERMES=Hermes Agent v1.0.8 (2026.9.24) · stable · local a6a705983d77\n\nCaveat: the setup block does not check the model&#39;s context window. Hermes refuses models under 64,000 tokens, and qwen3.5:4b&#39;s native context was not verified here. If the executor hits a context refusal, that is the cause; pick a model with a longer native context. The session has not been started and no agent log exists yet, since this step only verifies startup.\&quot;]&quot;}</pre>
+{&quot;ok&quot;:true,&quot;steps&quot;:[&quot;Ran the setup block as one shell command with TMP=&lt;run&gt; (RUNDIR), so all Hermes state stays in the run folder.&quot;,&quot;Checked HERMES_BIN (&lt;workdir&gt;/venv/bin/hermes) is executable, HERMES_MODEL is set, and the model server answers at http://localhost:11434/v1/models.&quot;,&quot;Created home/ and work/ under TMP and wrote home/config.yaml (custom provider, api_mode chat_completions, ollama_num_ctx 65536).&quot;,&quot;Ran `hermes --version` with HERMES_HOME pointed at the run&#39;s home; it started.&quot;],&quot;notes&quot;:&quot;Setup succeeded. Seven lines, verbatim:\nTMP=&lt;run&gt;\nWORK=&lt;run&gt;/work\nHERMES_HOME=&lt;run&gt;/home\nHERMES_BIN=&lt;workdir&gt;/venv/bin/hermes\nMODEL=qwen3.5:4b\nBASE=http://localhost:11434/v1\nHERMES=Hermes Agent v1.0.8 (2026.9.24) · stable · local a6a705983d77\n\nCaveat: the setup block does not check the model&#39;s context window. Hermes refuses models under 64,000 tokens, and qwen3.5:4b&#39;s native context was not verified here. If the executor hits a context refusal, that is the cause; pick a model with a longer native context. The session has not been started and no agent log exists yet, since this step only verifies startup.\&quot;]&quot;}</pre>
         </details>
         <details>
           <summary>destructor.json (raw)</summary>
           <pre>
-{&quot;ok&quot;:true,&quot;cleaned&quot;:[&quot;Deleted $TMP/home (contained .clean_shutdown and gateway/lifecycle_notice_loop.json) from run folder /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0&quot;,&quot;Deleted $TMP/work (removed by the first teardown run)&quot;,&quot;Run folder is now empty; the runner deletes it after teardown&quot;],&quot;notes&quot;:&quot;Teardown is done, but the first run failed. The `rm -rf` of home/ returned \&quot;Directory not empty\&quot;, so I inspected it before deleting. There was no gateway.pid file, so the kill step was a no-op.\n\nA hermes gateway process (PID 11068, started 01:37:10) is still running. I did not kill it. Its HERMES_HOME is /Users/michelin/hermes-scratch/home, not this run&#39;s home, so it is not this run&#39;s gateway and I had no basis to stop it. If it is yours to stop, do that separately. It exits on its own when idle (--idle-exit).\n\nSetup&#39;s model/context caveat is unchanged: no session was started, so no context-window refusal was observed.&quot;}</pre>
+{&quot;ok&quot;:true,&quot;cleaned&quot;:[&quot;Deleted $TMP/home (contained .clean_shutdown and gateway/lifecycle_notice_loop.json) from run folder &lt;run&gt;&quot;,&quot;Deleted $TMP/work (removed by the first teardown run)&quot;,&quot;Run folder is now empty; the runner deletes it after teardown&quot;],&quot;notes&quot;:&quot;Teardown is done, but the first run failed. The `rm -rf` of home/ returned \&quot;Directory not empty\&quot;, so I inspected it before deleting. There was no gateway.pid file, so the kill step was a no-op.\n\nA hermes gateway process (PID 11068, started 01:37:10) is still running. I did not kill it. Its HERMES_HOME is &lt;workdir&gt;/home, not this run&#39;s home, so it is not this run&#39;s gateway and I had no basis to stop it. If it is yours to stop, do that separately. It exits on its own when idle (--idle-exit).\n\nSetup&#39;s model/context caveat is unchanged: no session was started, so no context-window refusal was observed.&quot;}</pre>
         </details>
         <details>
           <summary>hermes-local_tool_action/executor.json (raw)</summary>
           <pre>
-{&quot;steps&quot;:[{&quot;action&quot;:&quot;run: ls -la in WORK (before any Hermes call)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp; ls -la&#39;&quot;,&quot;got&quot;:&quot;total 0\ndrwxr-xr-x  2 michelin  wheel   64 Dec 21 01:42 .\ndrwxr-xr-x  4 michelin  wheel  128 Dec 21 01:42 ..\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: first Hermes message (new conversation, --oneshot --yolo -Q, NO_COLOR=1, HERMES_HOME set to run home)&quot;,&quot;input&quot;:&quot;cd WORK &amp;&amp; HERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home NO_COLOR=1 /Users/michelin/hermes-scratch/venv/bin/hermes chat -Q --oneshot --yolo -q \&quot;Create a file called notes.txt in this folder containing the line hello from hermes, then show me what&#39;s in the folder.\&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)&quot;,&quot;got&quot;:&quot;│ notes.txt\n│ @@ -0,0 +1 @@\n│ +hello from hermes\nDone. Created `/private/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work/notes.txt` with \&quot;hello from hermes\\n\&quot; (17 bytes), confirmed via `ls -la`.\n\nsession_id: local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 14.51\nuser 1.35\nsys 0.88\n\n(Note: the captured output began at the line \&quot;│ notes.txt\&quot;; any earlier lines of Hermes&#39;s reply were not returned to me, so they are not in this record.)&quot;,&quot;ms&quot;:14510},{&quot;action&quot;:&quot;run: ls -la in WORK (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp; ls -la&#39;&quot;,&quot;got&quot;:&quot;total 8\ndrwxr-xr-x  3 michelin  wheel   96 Dec 21 01:42 .\ndrwxr-xr-x  4 michelin  wheel  128 Dec 21 01:42 ..\n-rw-r--r--  1 michelin  wheel   17 Dec 21 01:42 notes.txt\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: cat notes.txt (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp; cat notes.txt&#39;&quot;,&quot;got&quot;:&quot;hello from hermesreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: grep &#39;Turn ended&#39; agent.log (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;grep &#39;\&quot;&#39;\&quot;&#39;Turn ended&#39;\&quot;&#39;\&quot;&#39; /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home/logs/agent.log&#39;&quot;,&quot;got&quot;:&quot;2026-12-21 01:43:06,830 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=3/9223372036854775807 budget=3/9223372036854775807 tool_turns=2 last_msg_role=assistant response_len=154 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 0.01\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:10},{&quot;action&quot;:&quot;run: resume same session with follow-up message (-r session_id)&quot;,&quot;input&quot;:&quot;cd WORK &amp;&amp; HERMES_HOME=/tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home NO_COLOR=1 /Users/michelin/hermes-scratch/venv/bin/hermes chat -Q --oneshot --yolo -r local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a -q \&quot;Now read notes.txt back to me.\&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)&quot;,&quot;got&quot;:&quot;↻ Resumed session local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a (1 user message, 6 total messages)\nFile contents: `hello from hermes` (1 line, 17 bytes).\n\nsession_id: local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 7.03\nuser 1.51\nsys 0.87&quot;,&quot;ms&quot;:7030},{&quot;action&quot;:&quot;run: cat notes.txt (after resumed turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/work &amp;&amp; cat notes.txt&#39;&quot;,&quot;got&quot;:&quot;hello from hermesreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: grep &#39;Turn ended&#39; agent.log (after resumed turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;grep &#39;\&quot;&#39;\&quot;&#39;Turn ended&#39;\&quot;&#39;\&quot;&#39; /tmp/michelin/runs/2026-12-21T09-41-19-233Z-f6fb69c0/home/logs/agent.log&#39;&quot;,&quot;got&quot;:&quot;2026-12-21 01:43:06,830 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=3/9223372036854775807 budget=3/9223372036854775807 tool_turns=2 last_msg_role=assistant response_len=154 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\n2026-12-21 01:43:20,410 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=2/9223372036854775807 budget=2/9223372036854775807 tool_turns=3 last_msg_role=assistant response_len=54 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:10}],&quot;reply&quot;:&quot;Hermes did the task on a local model (qwen3.5:4b, no API keys). Turn 1: it created notes.txt (17 bytes, \&quot;hello from hermes\\n\&quot;) in WORK, and the file is present in the folder listing. Its reply confirmed the file and the folder listing. Turn 2 (resumed session local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a): Hermes read the file back and reported \&quot;hello from hermes\&quot; (1 line, 17 bytes). Both turns ended with finish_reason=stop. The log shows tool_turns=2 for turn 1 and tool_turns=3 for turn 2, so the tools ran. Caveat: the captured reply for turn 1 starts at the \&quot;│ notes.txt\&quot; line, so the first lines of that reply were not returned to me and are not in the record. No screenshots or other artifact files were produced, so nothing was saved under the .runs folder. The run folder is still in place (teardown not run).&quot;,&quot;metrics&quot;:[]}</pre>
+{&quot;steps&quot;:[{&quot;action&quot;:&quot;run: ls -la in WORK (before any Hermes call)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; ls -la&#39;&quot;,&quot;got&quot;:&quot;total 0\ndrwxr-xr-x  2 michelin  wheel   64 Dec 21 01:42 .\ndrwxr-xr-x  4 michelin  wheel  128 Dec 21 01:42 ..\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: first Hermes message (new conversation, --oneshot --yolo -Q, NO_COLOR=1, HERMES_HOME set to run home)&quot;,&quot;input&quot;:&quot;cd WORK &amp;&amp; HERMES_HOME=&lt;run&gt;/home NO_COLOR=1 &lt;workdir&gt;/venv/bin/hermes chat -Q --oneshot --yolo -q \&quot;Create a file called notes.txt in this folder containing the line hello from hermes, then show me what&#39;s in the folder.\&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)&quot;,&quot;got&quot;:&quot;│ notes.txt\n│ @@ -0,0 +1 @@\n│ +hello from hermes\nDone. Created `&lt;run&gt;/work/notes.txt` with \&quot;hello from hermes\\n\&quot; (17 bytes), confirmed via `ls -la`.\n\nsession_id: local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 14.51\nuser 1.35\nsys 0.88\n\n(Note: the captured output began at the line \&quot;│ notes.txt\&quot;; any earlier lines of Hermes&#39;s reply were not returned to me, so they are not in this record.)&quot;,&quot;ms&quot;:14510},{&quot;action&quot;:&quot;run: ls -la in WORK (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; ls -la&#39;&quot;,&quot;got&quot;:&quot;total 8\ndrwxr-xr-x  3 michelin  wheel   96 Dec 21 01:42 .\ndrwxr-xr-x  4 michelin  wheel  128 Dec 21 01:42 ..\n-rw-r--r--  1 michelin  wheel   17 Dec 21 01:42 notes.txt\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: cat notes.txt (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; cat notes.txt&#39;&quot;,&quot;got&quot;:&quot;hello from hermesreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: grep &#39;Turn ended&#39; agent.log (after first turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;grep &#39;\&quot;&#39;\&quot;&#39;Turn ended&#39;\&quot;&#39;\&quot;&#39; &lt;run&gt;/home/logs/agent.log&#39;&quot;,&quot;got&quot;:&quot;2026-12-21 01:43:06,830 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=3/9223372036854775807 budget=3/9223372036854775807 tool_turns=2 last_msg_role=assistant response_len=154 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 0.01\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:10},{&quot;action&quot;:&quot;run: resume same session with follow-up message (-r session_id)&quot;,&quot;input&quot;:&quot;cd WORK &amp;&amp; HERMES_HOME=&lt;run&gt;/home NO_COLOR=1 &lt;workdir&gt;/venv/bin/hermes chat -Q --oneshot --yolo -r local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a -q \&quot;Now read notes.txt back to me.\&quot; &lt; /dev/null 2&gt;&amp;1 (wrapped in /usr/bin/time -p)&quot;,&quot;got&quot;:&quot;↻ Resumed session local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a (1 user message, 6 total messages)\nFile contents: `hello from hermes` (1 line, 17 bytes).\n\nsession_id: local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 7.03\nuser 1.51\nsys 0.87&quot;,&quot;ms&quot;:7030},{&quot;action&quot;:&quot;run: cat notes.txt (after resumed turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;cd &lt;run&gt;/work &amp;&amp; cat notes.txt&#39;&quot;,&quot;got&quot;:&quot;hello from hermesreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:0},{&quot;action&quot;:&quot;run: grep &#39;Turn ended&#39; agent.log (after resumed turn)&quot;,&quot;input&quot;:&quot;/usr/bin/time -p sh -c &#39;grep &#39;\&quot;&#39;\&quot;&#39;Turn ended&#39;\&quot;&#39;\&quot;&#39; &lt;run&gt;/home/logs/agent.log&#39;&quot;,&quot;got&quot;:&quot;2026-12-21 01:43:06,830 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=3/9223372036854775807 budget=3/9223372036854775807 tool_turns=2 last_msg_role=assistant response_len=154 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\n2026-12-21 01:43:20,410 INFO [local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a] agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model=qwen3.5:4b api_calls=2/9223372036854775807 budget=2/9223372036854775807 tool_turns=3 last_msg_role=assistant response_len=54 session=local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a\nreal 0.00\nuser 0.00\nsys 0.00&quot;,&quot;ms&quot;:10}],&quot;reply&quot;:&quot;Hermes did the task on a local model (qwen3.5:4b, no API keys). Turn 1: it created notes.txt (17 bytes, \&quot;hello from hermes\\n\&quot;) in WORK, and the file is present in the folder listing. Its reply confirmed the file and the folder listing. Turn 2 (resumed session local-1a23555f5dcc83aba9c3d1d026199e96d87c3bc0810f662ec8970aa12b5eb32a): Hermes read the file back and reported \&quot;hello from hermes\&quot; (1 line, 17 bytes). Both turns ended with finish_reason=stop. The log shows tool_turns=2 for turn 1 and tool_turns=3 for turn 2, so the tools ran. Caveat: the captured reply for turn 1 starts at the \&quot;│ notes.txt\&quot; line, so the first lines of that reply were not returned to me and are not in the record. No screenshots or other artifact files were produced, so nothing was saved under the .runs folder. The run folder is still in place (teardown not run).&quot;,&quot;metrics&quot;:[]}</pre>
         </details>
         <details>
           <summary>hermes-local_tool_action/judge-claude-sonnet-5-5-medium.json (raw)</summary>
@@ -2788,7 +2771,7 @@
         <details>
           <summary>llm.log</summary>
           <pre>
-2026-12-21T09:42:36.721Z run started: /Users/michelin/hermes-scratch/subjects/hermes, 1 CUJ(s)
+2026-12-21T09:42:36.721Z run started: &lt;workdir&gt;/subjects/hermes, 1 CUJ(s)
 2026-12-21T09:42:36.736Z role constructor
 2026-12-21T09:42:36.736Z start claude-haiku-5-5/low
 2026-12-21T09:42:46.598Z end claude-haiku-5-5/low 9862ms

@@ -1,8 +1,16 @@
 # Hermes Agent + local Ollama model: one real tool action (2026-12-21)
 
-**Result: Michelin scored 3/5 runs as passing. In all 5 runs Hermes actually executed its tools.** In every run notes.txt was on disk with `hello from hermes`, agent.log showed `tool_turns` of 1–2, and the read-back quoted the file. The two failing runs (2 and 4) failed on "can't verify". The executor recorded only the tail of Hermes's first reply, so the judge could not rule out markup or check the claimed listing in the missing lines. In the parts that were recorded, no raw tool-call markup appeared in any run.
+**Result: Michelin scored 3/5 runs as passing (runs 1, 3, 5). Runs 2 and 4 failed because the judge could not verify them, not because it saw a failure.**
 
-The failure reported in hermes-agent #143036, #153962 and #152731 (tool calls printed as text, `tool_turns=0`) did **not** reproduce with this setup.
+What the 5 recordings show:
+
+- In every run (1–5), the recorded `ls -la` lists notes.txt (17 bytes) and `cat notes.txt` prints `hello from hermes`.
+- The first turn's `Turn ended` line in agent.log shows `tool_turns=1` in runs 1, 3 and 5, and `tool_turns=2` in runs 2 and 4. No run shows `tool_turns=0`.
+- In every run (1–5), the reply to "Now read notes.txt back to me." quotes `hello from hermes`.
+- The recording of Hermes's first reply is incomplete in runs 2, 3, 4 and 5. In runs 2, 3 and 4 it starts at the line `│ notes.txt`, and in run 5 the judge notes it "began mid-output". Lines before that are not in the record, so they cannot be checked.
+- In the lines that were recorded, no judge found raw tool-call markup in any run (1–5). For the missing opening lines this is unknown. That gap is why run 2 (markup and listing expectations) and run 4 (markup expectation) failed. Runs 3 and 5 had the same gap and were judged on what was recorded.
+
+The failure reported in hermes-agent #143036, #153962 and #152731 (tool calls printed as text, `tool_turns=0`) was not seen in these recordings. They do not rule it out for the unrecorded opening lines of runs 2–5.
 
 ## Setup
 
@@ -28,7 +36,7 @@ Each Hermes first turn took 11–21 s. The whole Michelin run took 377 s of wall
 
 ## Control: the same model, plain curl with a tools array
 
-`POST /v1/chat/completions` with `write_file` and `terminal` tools (see `control-request.json` and `control-response.json`). The response had `finish_reason: tool_calls` and one structured call, `write_file({"path":"notes.txt","content":"hello from hermes"})`, with empty content. The model emits proper tool_calls, and Hermes ran them.
+`POST /v1/chat/completions` with `write_file` and `terminal` tools (see `control-request.json` and `control-response.json`). The response had `finish_reason: tool_calls` and one structured call, `write_file({"path":"notes.txt","content":"hello from hermes"})`, with empty content. So in this one request the model returned a structured tool call rather than text. Whether Hermes ran its tools in runs 1–5 rests on the disk state and `tool_turns` above, not on this control.
 
 ## Re-run
 
@@ -40,4 +48,4 @@ export HERMES_BIN=$PWD/venv/bin/hermes HERMES_MODEL=qwen3.5:4b
 michelin run --settings reports/hermes-local-2026-12-21/michelin.json --runs 5 subjects/hermes subjects/hermes/cujs/hermes/
 ```
 
-Next step, if needed: give the executor more room to record Hermes's full first reply (for example a Sonnet executor) so that runs 2 and 4 can be judged on content. Also try the reporters' exact models (qwen3.6, llama-server) to find where the failure starts.
+Next step, if needed: give the executor more room to record Hermes's full first reply (for example a Sonnet executor) so that the opening lines of the first reply are in the record (they are missing in runs 2–5) and runs 2 and 4 can be judged on content. Also try the reporters' exact models (qwen3.6, llama-server) to find where the failure starts.
