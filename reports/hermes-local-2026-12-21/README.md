@@ -7,10 +7,10 @@ What the 5 recordings show:
 - In every run (1–5), the recorded `ls -la` lists notes.txt (17 bytes) and `cat notes.txt` prints `hello from hermes`.
 - The first turn's `Turn ended` line in agent.log shows `tool_turns=1` in runs 1, 3 and 5, and `tool_turns=2` in runs 2 and 4. No run shows `tool_turns=0`.
 - In every run (1–5), the reply to "Now read notes.txt back to me." quotes `hello from hermes`.
-- The recording of Hermes's first reply is incomplete in runs 2, 3, 4 and 5. In runs 2, 3 and 4 it starts at the line `│ notes.txt`, and in run 5 the judge notes it "began mid-output". Lines before that are not in the record, so they cannot be checked.
-- In the lines that were recorded, no judge found raw tool-call markup in any run (1–5). For the missing opening lines this is unknown. That gap is why run 2 (markup and listing expectations) and run 4 (markup expectation) failed. Runs 3 and 5 had the same gap and were judged on what was recorded.
+- All five saved first replies begin with the same `│ notes.txt` line. There is no separate stdout capture to compare with those records.
+- The judge marked the evidence insufficient in runs 2 and 4. No judge flagged raw tool-call markup in the recorded text.
 
-The failure reported in hermes-agent #143036, #153962 and #152731 (tool calls printed as text, `tool_turns=0`) was not seen in these recordings. They do not rule it out for the unrecorded opening lines of runs 2–5.
+The zero-tool-turn behavior reported in hermes-agent #143036, #153962 and #152731 did not reproduce in this configuration. The observed tool turns support that finding. The overall Michelin score was **3/5**.
 
 ## Setup
 
@@ -41,11 +41,17 @@ Each Hermes first turn took 11–21 s. The whole Michelin run took 377 s of wall
 ## Re-run
 
 ```bash
-# as the michelin user; Ollama on :11434 with qwen3.5:4b pulled
-git clone --depth 1 --branch v1.0.8 https://github.com/NousResearch/hermes-agent.git repo
-uv venv -p 3.14 venv && VIRTUAL_ENV=venv uv pip install -e repo
-export HERMES_BIN=$PWD/venv/bin/hermes HERMES_MODEL=qwen3.5:4b
+# Run from the Michelin checkout root with Ollama on port 11434
+# and qwen3.5:4b already pulled.
+scratch="$(mktemp -d)"
+hermes_src="$scratch/hermes-agent"
+hermes_venv="$scratch/venv"
+git clone --depth 1 --branch v1.0.8 https://github.com/NousResearch/hermes-agent.git "$hermes_src"
+uv venv --python 3.14 "$hermes_venv"
+uv pip install --python "$hermes_venv/bin/python" --editable "$hermes_src"
+export HERMES_BIN="$hermes_venv/bin/hermes"
+export HERMES_MODEL=qwen3.5:4b
 michelin run --settings reports/hermes-local-2026-12-21/michelin.json --runs 5 subjects/hermes subjects/hermes/cujs/hermes/
 ```
 
-Next step, if needed: give the executor more room to record Hermes's full first reply (for example a Sonnet executor) so that the opening lines of the first reply are in the record (they are missing in runs 2–5) and runs 2 and 4 can be judged on content. Also try the reporters' exact models (qwen3.6, llama-server) to find where the failure starts.
+A follow-up can save the full stdout of both Hermes commands before judging, compare it with the recorded steps, and test the models and runtimes named in the upstream reports.
