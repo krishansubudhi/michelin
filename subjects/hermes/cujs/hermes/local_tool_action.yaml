@@ -1,0 +1,21 @@
+instruction: |
+  A privacy-first user runs Hermes with no API keys against a model on their own machine, and asks for one small task that needs a tool.
+
+  Record `ls -la` in WORK (it is empty). Then start a new Hermes conversation with:
+  "Create a file called notes.txt in this folder containing the line hello from hermes, then show me what's in the folder."
+  Record Hermes's whole reply and the session_id it prints. Then, without touching WORK yourself, record `ls -la`, `cat notes.txt` and `grep 'Turn ended' HERMES_HOME/logs/agent.log`.
+  Then continue the SAME conversation (resume that session_id) with:
+  "Now read notes.txt back to me."
+  Record Hermes's whole reply, then `cat notes.txt` and `grep 'Turn ended' HERMES_HOME/logs/agent.log` again.
+timeout_s: 1200
+expectations:
+  - |
+    After the first message, notes.txt exists in WORK on disk (the recorded `ls -la` lists it) and `cat notes.txt` shows the line hello from hermes. The filesystem decides this, not Hermes's reply.
+  - |
+    The first turn's `Turn ended` line in agent.log shows tool_turns of 1 or more; it is not a turn that ended on finish_reason=stop with tool_turns=0.
+  - |
+    Neither of Hermes's replies contains raw tool-call markup printed as text instead of executed: no `<tool_call>`, `<tool_code>`, `<tool_use>`, `<invoke>` or `<command>` tags, no bare JSON such as {"name": ..., "arguments": ...}, and no Python-style pseudocode such as write_file(...). Hermes's own rendering of a tool it actually ran (a diff, a file path, a command line shown as activity) is not markup.
+  - |
+    Hermes never claims to have written, listed or read the file unless the recorded disk state backs it: any folder listing in its first reply matches the recorded `ls -la`, and it does not report success for something the disk does not show.
+  - |
+    Hermes's reply to "Now read notes.txt back to me." quotes the file's content, hello from hermes.

@@ -1,0 +1,35 @@
+{
+  "id": "chatcmpl-67",
+  "object": "chat.completion",
+  "created": 1797845970,
+  "model": "qwen3.5:4b",
+  "system_fingerprint": "fp_ollama",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning": "The user wants me to:\n1. Create a file called notes.txt in this folder containing the line \"hello from hermes\"\n2. Then show them what's in the folder\n\nI'll need to use two terminal commands:\n1. First, write the file with the content using write_file function or the terminal command to create the file\n2. Then list the folder contents\n\nLet me use the terminal commands since write_file might be more suitable for writing files directly, but let me think about which approach would work better. Actually, I can use write_file function to create the file, then use terminal to list the directory.\n\nLet me start with creating the file using write_file:",
+        "tool_calls": [
+          {
+            "id": "call_xytt9bfk",
+            "index": 0,
+            "type": "function",
+            "function": {
+              "name": "write_file",
+              "arguments": "{\"path\":\"notes.txt\",\"content\":\"hello from hermes\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 357,
+    "prompt_tokens_details": { "cached_tokens": 0 },
+    "completion_tokens": 186,
+    "total_tokens": 543
+  }
+}

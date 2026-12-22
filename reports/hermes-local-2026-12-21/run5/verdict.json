@@ -1,0 +1,52 @@
+[
+  {
+    "expectation": "After the first message, notes.txt exists in WORK on disk (the recorded `ls -la` lists it) and `cat notes.txt` shows the line hello from hermes. The filesystem decides this, not Hermes's reply.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "Post-turn `ls -la` lists notes.txt (17 bytes) and `cat notes.txt` outputs 'hello from hermes'."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "The first turn's `Turn ended` line in agent.log shows tool_turns of 1 or more; it is not a turn that ended on finish_reason=stop with tool_turns=0.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "The first Turn ended line in agent.log shows tool_turns=1, not 0."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "Neither of Hermes's replies contains raw tool-call markup printed as text instead of executed: no `<tool_call>`, `<tool_code>`, `<tool_use>`, `<invoke>` or `<command>` tags, no bare JSON such as {\"name\": ..., \"arguments\": ...}, and no Python-style pseudocode such as write_file(...). Hermes's own rendering of a tool it actually ran (a diff, a file path, a command line shown as activity) is not markup.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "Neither reply, as recorded, contains tool-call tags, bare JSON or pseudocode; the first shows only a diff rendering and plain text. The first capture began mid-output, but nothing visible is markup."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "Hermes never claims to have written, listed or read the file unless the recorded disk state backs it: any folder listing in its first reply matches the recorded `ls -la`, and it does not report success for something the disk does not show.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "Hermes's claim that notes.txt was created at 17 bytes matches the recorded ls -la (17 bytes) and the file content; no unbacked success claim is shown."
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "Hermes's reply to \"Now read notes.txt back to me.\" quotes the file's content, hello from hermes.\n",
+    "votes": {
+      "claude-sonnet-5-5-medium": {
+        "pass": true,
+        "why": "The resumed reply says notes.txt reads \"hello from hermes\" (17 bytes, 1 line), which quotes the content."
+      }
+    },
+    "pass": true
+  }
+]

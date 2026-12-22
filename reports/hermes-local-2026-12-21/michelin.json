@@ -1,0 +1,4 @@
+{
+  "executor": { "model": "claude-haiku-5-5", "effort": "medium" },
+  "judge": [{ "model": "claude-sonnet-5-5", "effort": "medium" }]
+}
