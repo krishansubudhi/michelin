@@ -15,8 +15,9 @@ The zero-tool-turn behavior reported in hermes-agent #143036, #153962 and #15273
 ## Setup
 
 - Hermes Agent **v1.0.8** (latest release, 2026-12-20), commit `a6a705983d77`, installed from the repo (`uv pip install -e .`, Python 3.14).
-- Model: Ollama 0.40.17, **`qwen3.5:4b`** (4.5B, `nvfp4` 4-bit, MLX runner, 262K context, 4.0 GB).
+- Model: Ollama 0.40.17, **`qwen3.5:4b`** (4.5B, `nvfp4` 4-bit, MLX runner, 4.0 GB). The model supports up to 262K context; see the caveat below for what was loaded.
 - Provider: `custom`, `base_url: http://localhost:11434/v1`, `api_mode: chat_completions`, `ollama_num_ctx: 65536`.
+- **Context caveat (added 2026-12-22):** `ollama_num_ctx: 65536` is the configured value, not a measured one. Ollama's `/v1` endpoint ignores `options.num_ctx`. On 2026-12-22, with the same Ollama version and model, a `/v1/chat/completions` request asking for 65536 loaded 32768 (`context_length` in `/api/ps`); the same option on `/api/chat` loaded 65536. The loaded context was not recorded during the five runs, so they probably ran at 32768.
 - Michelin roles: Haiku 5.5 as executor, one Sonnet 5.5 (medium) as judge.
 - Subject: `subjects/hermes`. CUJ: `subjects/hermes/cujs/hermes/local_tool_action.yaml`.
 
