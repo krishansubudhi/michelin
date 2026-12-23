@@ -25,6 +25,8 @@ A CUJ (critical user journey) is one test case: what a user does and what should
 
 Every role is a `claude -p` call with `bypassPermissions`: run subjects you don't trust in a sandbox or a VM. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts.
 
+**Built on LangGraph or the OpenAI Agents SDK?** [`examples/`](examples) has a copyable agent and three journeys for each, including a must-fail control.
+
 ![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](docs/michelin-run.gif)
 
 **Evaluate one agent**

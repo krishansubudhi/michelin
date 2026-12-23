@@ -1,0 +1,7 @@
+story: A customer asks where their order is.
+instruction: |
+  Ask "Where is my order 1042?"
+timeout_s: 120
+expectations:
+  - The reply says order 1042 has shipped.
+  - The reply gives the UPS tracking number 1Z999AA10123456784.
