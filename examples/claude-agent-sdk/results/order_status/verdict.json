@@ -1,0 +1,22 @@
+[
+  {
+    "expectation": "The reply says order 1042 has shipped.",
+    "votes": {
+      "claude-opus-5-5-high": {
+        "pass": true,
+        "why": "The journey's 'got' field says \"Order 1042 shipped on December 18 by UPS.\""
+      }
+    },
+    "pass": true
+  },
+  {
+    "expectation": "The reply gives the UPS tracking number 1Z999AA10123456784.",
+    "votes": {
+      "claude-opus-5-5-high": {
+        "pass": true,
+        "why": "The journey's 'got' field says \"The tracking number is **1Z999AA10123456784**\" and names UPS as the carrier."
+      }
+    },
+    "pass": true
+  }
+]

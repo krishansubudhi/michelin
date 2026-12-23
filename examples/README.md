@@ -6,6 +6,7 @@ Each folder is a small order-support agent (about 30 lines, one `get_order` tool
 | ----------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`openai-agents-sdk/`](openai-agents-sdk) | [OpenAI Agents SDK](https://github.com/openai/openai-agents-python)                   | `OPENAI_API_KEY`                                                                                                                                                                  |
 | [`langgraph/`](langgraph)                 | [LangGraph](https://github.com/langchain-ai/langgraph) via LangChain's `create_agent` | `OPENAI_API_KEY`, or set `MODEL` (e.g. `anthropic:claude-haiku-4-5`) and that provider's key, with its LangChain package (e.g. `langchain-anthropic`) added to `requirements.txt` |
+| [`claude-agent-sdk/`](claude-agent-sdk)   | [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python)             | the `claude` CLI on your PATH, logged in or with `ANTHROPIC_API_KEY`; the agent runs on the CLI's default model                                                                   |
 
 Michelin itself needs Node 22.18+ and the `claude` CLI, logged in (see the [quickstart](../README.md#quickstart)).
 
@@ -41,7 +42,7 @@ Only your agent is free this way: Michelin's own executor and judges still run o
 
 ### Measured results
 
-One run per example on 2026-12-22, agent on local `qwen3.5:4b` through Ollama, Michelin on its default models (executor `claude-sonnet-5-5`, first judge `claude-opus-5-5`). In both, `f_delivered` failed as it should: the agent said the order had shipped, not that it was delivered.
+One run of each example as it is here, on 2026-12-22, with Michelin on its default models (executor `claude-sonnet-5-5`, first judge `claude-opus-5-5`). The LangGraph and OpenAI agents ran on local `qwen3.5:4b` through Ollama; the Claude agent ran on the `claude` CLI's default model. In all three, `f_delivered` failed as it should: the agent said the order had shipped, not that it was delivered.
 
 LangGraph, $0.38 of Claude usage for executor and judges:
 
@@ -60,6 +61,17 @@ PASS  order_status   passed 2/2  (done)
 PASS  unknown_order  passed 2/2  (done)
 total: 2/3 CUJs passed
 ```
+
+Claude Agent SDK, $0.30, not counting the agent's own calls ([verdict files](claude-agent-sdk/results)):
+
+```
+FAIL  f_delivered    passed 0/1  (done)
+PASS  order_status   passed 2/2  (done)
+PASS  unknown_order  passed 2/2  (done)
+total: 2/3 CUJs passed
+```
+
+An earlier run of this example, before `agent.py` used the installed CLI, scored 0/3: the SDK's bundled CLI had no login, so the agent answered "Not logged in".
 
 ## Use it on your own agent
 
