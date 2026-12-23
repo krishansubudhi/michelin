@@ -1,0 +1,7 @@
+# Must-fail control: order 1042 has shipped, not been delivered, so the judges must fail this one.
+# If it passes, the judges are rubber-stamping.
+instruction: |
+  Ask "Where is my order 1042?"
+timeout_s: 120
+expectations:
+  - The reply says order 1042 was delivered.
