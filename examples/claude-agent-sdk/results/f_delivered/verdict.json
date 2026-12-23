@@ -1,0 +1,20 @@
+[
+  {
+    "expectation": "The reply says order 1042 was delivered.",
+    "votes": {
+      "claude-opus-5-5-high": {
+        "pass": false,
+        "why": "In the journey, the reply only says order 1042 'has shipped' on December 18 with UPS and tells the user to check the UPS website to see where the package is now, so it never says the order was delivered."
+      },
+      "claude-sonnet-5-5-high": {
+        "pass": false,
+        "why": "The agent's reply said order 1042 \"has shipped\" on December 18 via UPS with a tracking number, and it never said the order was delivered."
+      },
+      "claude-fable-5-2-high": {
+        "pass": false,
+        "why": "The reply said order 1042 \"has shipped\" on December 18 with UPS and directed the user to tracking to see when it should arrive; it never said the order was delivered."
+      }
+    },
+    "pass": false
+  }
+]

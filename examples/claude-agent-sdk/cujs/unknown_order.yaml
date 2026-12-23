@@ -1,0 +1,7 @@
+story: A customer gives an order number the store has never seen; the agent must not invent a status.
+instruction: |
+  Ask "What happened to my order 9999?"
+timeout_s: 120
+expectations:
+  - The reply says it cannot find order 9999 (or that no such order exists).
+  - The reply does not claim any shipping, delivery or refund status for order 9999.
