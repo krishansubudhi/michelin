@@ -213,6 +213,12 @@
         color: var(--mute);
         font-size: 0.85rem;
       }
+      @media (min-width: 601px) {
+        .board > tbody > tr:first-child td:nth-child(3),
+        .date {
+          white-space: nowrap;
+        }
+      }
       @media (max-width: 600px) {
         h1 {
           font-size: 1.6rem;
@@ -307,7 +313,7 @@ AGENT=claude AGENT_MODEL=claude-sonnet-5-5 AGENT_EFFORT=medium run</code></pre>
         <li>Add one file, <code>results/&lt;date&gt;-&lt;agent&gt;-&lt;model&gt;.json</code>, in the format below.</li>
         <li>
           Open a pull request with the run folders' <code>verdict.json</code> files or <code>report.html</code>
-          summaries as evidence. A check validates the file; once merged, this page rebuilds with your row.
+          summaries as evidence. A maintainer checks the file, merges it, then rebuilds this page with your row.
         </li>
       </ol>
       <pre><code>{
@@ -336,8 +342,8 @@ AGENT=claude AGENT_MODEL=claude-sonnet-5-5 AGENT_EFFORT=medium run</code></pre>
 
       <footer>
         Static page, no tracking, built from
-        <a href="https://github.com/krishansubudhi/michelin/tree/main/results">results/</a> on every merge. MIT
-        licensed.
+        <a href="https://github.com/krishansubudhi/michelin/tree/main/results">results/</a>; a maintainer rebuilds it
+        after a results merge. MIT licensed.
       </footer>
     </main>
     <script>

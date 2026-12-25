@@ -1,4 +1,4 @@
-One JSON file per agent and model on one suite. The [results page](https://krishansubudhi.github.io/michelin/) is built from this folder on every merge to main, and the `Results` check runs `node scripts/results.ts --check` on every pull request that touches it.
+One JSON file per agent and model on one suite. The [results page](https://krishansubudhi.github.io/michelin/) is built from this folder; a maintainer rebuilds it after a results merge. `node scripts/results.ts --check` checks every file in it.
 
 ## Suites
 
