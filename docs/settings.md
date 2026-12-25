@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: npm install -g michelin-eval @anthropic-ai/claude-code
+      - run: npm install -g github:krishansubudhi/michelin @anthropic-ai/claude-code
       - run: michelin run subjects/myapp subjects/myapp/cujs/smoke/ --fail-on-fail
         env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
 ```
