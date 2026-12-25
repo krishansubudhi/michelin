@@ -1,5 +1,7 @@
 # Michelin
 
+[![CI](https://github.com/krishansubudhi/michelin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krishansubudhi/michelin/actions/workflows/ci.yml)
+
 **Michelin evaluates a whole agent system on real user journeys: you write what a user does and what should be true afterwards, an LLM drives your agent through it, and blind LLM judges score the recorded evidence.**
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![node >=22.18](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](https://nodejs.org)
