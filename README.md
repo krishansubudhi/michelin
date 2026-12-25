@@ -27,6 +27,18 @@ Every role is a `claude -p` call with `bypassPermissions`: run subjects you don'
 
 **Built on LangGraph, the OpenAI Agents SDK or the Claude Agent SDK?** [`examples/`](examples) has a copyable agent and three journeys for each, including a must-fail control.
 
+## Findings on real projects
+
+We tested three open source coding agents on 2026-12-24 and posted the results on their own threads.
+
+- **Qwen Code 0.31.1:** an unrelated saved memory was injected in 9 of 10 questions; the needed one was there 6 of 6 times ([comment](https://github.com/QwenLM/qwen-code/issues/18188#issuecomment-8056308731)).
+- **Crush v1.2.1:** a model name in the config that isn't in the catalog was swapped for another model with no message, 3 of 3 runs ([comment](https://github.com/charmbracelet/crush/issues/3671#issuecomment-8059188434)). `crush run` sent a `curl` POST that `crush --yolo run` blocked, 3 of 3 each ([comment](https://github.com/charmbracelet/crush/issues/4422#issuecomment-8059188831)).
+- **goose v1.64.0:** when tool summaries and compaction fell in the same turn, the user's request was missing from the next model request, 9 of 9 runs ([comment](https://github.com/aaif-goose/goose/pull/13677#issuecomment-8059343466)). Auto summaries do start, at 26 earlier tool calls on a 128k context ([comment](https://github.com/aaif-goose/goose/issues/13406#issuecomment-8059343099)).
+
+Independent tests, mostly with a scripted endpoint instead of a real model. Tables and limits: [docs/findings-2026-12.md](docs/findings-2026-12.md).
+
+## What a run looks like
+
 ![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](docs/michelin-run.gif)
 
 **Evaluate one agent**
