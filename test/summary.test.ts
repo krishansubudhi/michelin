@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SKIPPED } from "../src/run/runner.ts";
-import { summary } from "../src/run/summary.ts";
+import { NOT_PASSED, exitCode, summary } from "../src/run/summary.ts";
 
 test("summary: a line per CUJ across runs, PASS only when every expectation passed, then the total", () => {
   const defs = {
@@ -66,4 +66,20 @@ test("summary: a CUJ that failed only on an executor error (e.g. timeout) reads 
       "total: 1/2 CUJs passed · 1 infra error",
     ].join("\n"),
   );
+});
+
+test("exitCode: a CUJ that failed or was not judged is 0, or NOT_PASSED (3) with --fail-on-fail; a failed setup is 1", () => {
+  const run = (score?: string, setup = "ok") => {
+    const scores: Record<string, string> = score ? { a: score } : {};
+    return { setup, defs: { a: {} }, scores };
+  };
+  const [good, bad] = [run("passed 2/2"), run("passed 1/2")];
+  assert.equal(NOT_PASSED, 3);
+  assert.equal(exitCode([good, good], true), 0);
+  for (const runs of [[bad], [run()], [run("unjudged")], [run("incomplete: passed 1/1")], [good, bad, good]]) {
+    assert.equal(exitCode(runs), 0);
+    assert.equal(exitCode(runs, true), 3);
+  }
+  assert.equal(exitCode([bad, run(undefined, "failed")], true), 1);
+  assert.equal(exitCode([good, run(undefined, "failed")]), 1);
 });

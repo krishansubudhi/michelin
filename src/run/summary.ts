@@ -57,13 +57,25 @@ export function summary(
  */
 export const checkLine = (score?: string) => `CHECK ${passed(score) ? "PASS" : "FAIL"} (${score ?? "unjudged"})`;
 
+/** The exit code under --fail-on-fail when a CUJ did not pass; 1 is an error and 2 a usage error (runMain). */
+export const NOT_PASSED = 3;
+
 /**
- * The process exit code for a finished run. Pure.
+ * The process exit code for a command's finished runs. Pure.
  *
- * @param run The run.json contents.
- * @returns   1 if setup failed (nothing was tested), else 0. Failing CUJs are results, not errors.
+ * @param runs       Each run's run.json contents, in order.
+ * @param failOnFail True with --fail-on-fail; without it failing CUJs are results, not errors.
+ * @returns          1 if any setup failed (nothing was tested); NOT_PASSED if failOnFail and any run of any CUJ did not
+ *                   pass every expectation or was not judged (the summary's total is short of n/n); else 0.
  */
-export const exitCode = (run: { setup: string }) => (run.setup === "ok" ? 0 : 1);
+export function exitCode(
+  runs: { setup: string; defs: object; scores: Record<string, string> }[],
+  failOnFail = false,
+): number {
+  if (runs.some((r) => r.setup !== "ok")) return 1;
+  const allPassed = runs.every((r) => Object.keys(r.defs).every((id) => passed(r.scores[id])));
+  return failOnFail && !allPassed ? NOT_PASSED : 0;
+}
 
 /**
  * Whether a CUJ's executor was called, so there is something to judge. Pure.

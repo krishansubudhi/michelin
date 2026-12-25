@@ -8,7 +8,7 @@
 //   b. executor LLM gets howtorun.md + one CUJ instruction       (per CUJ, killed at timeout_s; ExecutorResult; runs in a fresh temp folder, told where the repo is so howtorun's relative paths resolve)
 //   c. destructor LLM reads <subject>/teardown.md and cleans up  (once, always; Teardown)
 //   d. settings.judge scores each CUJ that ran, in parallel with c (judge.ts: first judge, all + majority on a fail or flip)
-// Every role returns typed JSON (claude --json-schema), validated on arrival; an invalid result is an error. A failed setup skips every CUJ (no executor, no judge), still destructs, and exits 1.
+// Every role returns typed JSON (claude --json-schema), validated on arrival; an invalid result is an error. A failed setup skips every CUJ (no executor, no judge), still destructs, and exits 1. Failing CUJs exit 0, or 3 with --fail-on-fail (summary.ts).
 //
 // CUJ files are found and checked in cujs.ts. The runner itself has no LLM. Only the judges see a CUJ's expectations; they run alongside teardown, reading saved outputs, never the subject. Models come from flags, ./michelin.json, then defaults/settings.json via settings.ts (--runs n repeats it all n times).
 // The subject's own install and temp state go in <tmp>/michelin-<user>/runs/<runid>/ (scratch.ts): made before setup, named RUNDIR in the constructor's, executor's and destructor's prompts, deleted after the run. Everything else lands in .runs/<runid>/ (spec line 5):
@@ -208,7 +208,7 @@ async function construct(ctx: Ctx, run: Run): Promise<void> {
  * @param ctx  The run context; run is the run index.
  * @param path The CUJ file; its id names the output folder.
  * @param cuj  The loaded CUJ.
- * @returns    "done", "error: <why>" (no valid result; with " (partial journey: n steps)" when its journey.jsonl kept some,
+ * @returns    "done", "error: <why>" (no valid result; with " (partial journey: n steps)" when its journey.jsonl has any,
  *             partial.ts), or "unsupported: ..." (cujs.ts; no executor, no executor.json).
  */
 async function execute(ctx: Ctx, run: Run, path: string, cuj: Cuj): Promise<string> {
@@ -226,7 +226,7 @@ async function execute(ctx: Ctx, run: Run, path: string, cuj: Cuj): Promise<stri
     timeoutS: cuj.timeout_s,
     scratch: true,
   });
-  return c.ok ? "done" : failedStatus(c.error, keepPartial(opts.out));
+  return c.ok ? "done" : failedStatus(c.error, ...keepPartial(opts.out));
 }
 
 /**
@@ -366,7 +366,7 @@ async function runOnce(
 /**
  * The program: parse args (init, compare and combine go to init.ts, compare.ts and combine.ts), load config and CUJs, then one run per CUJ (runGroups), all `runs` times.
  * Holds the run lock (<tmp>/michelin-<user>/run.lock, or $MICHELIN_TMP/run.lock) for all of it, waiting for any other live run first (runlock.ts).
- * Ends with a PASS/FAIL line per CUJ and the total; exits 1 if any setup failed.
+ * Ends with a PASS/FAIL line per CUJ and the total; exits 1 if any setup failed, 3 with --fail-on-fail if any CUJ did not pass.
  */
 async function main() {
   const args = parseCli(process.argv.slice(2));
@@ -392,7 +392,7 @@ async function main() {
     release();
   }
   console.log(summary(runs));
-  process.exitCode = Math.max(...runs.map(exitCode));
+  process.exitCode = exitCode(runs, args.failOnFail);
 }
 
 /** The program with its exit codes (runMain): 2 on a usage error, 1 on any other. bin/michelin.js calls it. */
