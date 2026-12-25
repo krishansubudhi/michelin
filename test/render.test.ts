@@ -195,7 +195,7 @@ test("the run report has a slim grey credit line above the title and a 'Made wit
   );
   assert.match(
     html,
-    /<body><p class="made-top">Made with Michelin · npm i -g michelin-eval · <a href="https:\/\/github\.com\/krishansubudhi\/michelin">GitHub<\/a><\/p><header class="bar">/,
+    /<body><p class="made-top">Made with Michelin · npm install -g github:krishansubudhi\/michelin · <a href="https:\/\/github\.com\/krishansubudhi\/michelin">GitHub<\/a><\/p><header class="bar">/,
   );
   assert.match(TAILWIND_CSS, /\.made-top\{[^}]*font-size:var\(--text-xs\)[^}]*color:var\(--color-zinc-400\)/);
   assert.match(TAILWIND_CSS, /\.made\{[^}]*font-size:var\(--text-xs\)[^}]*color:var\(--color-zinc-400\)/);
