@@ -9,11 +9,13 @@
 Needs Node 22.18+, `python3` and the [`claude` CLI](https://docs.anthropic.com/en/docs/claude-code), logged in.
 
 ```sh
-npm install -g michelin-eval
+npm install -g github:krishansubudhi/michelin
 mkdir my-evals && cd my-evals
 michelin init     # michelin.json and the toy subject
 michelin run      # about a minute
 ```
+
+The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
 
 ```
 PASS  toy-country  passed 2/2  (done)
