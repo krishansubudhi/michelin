@@ -53,7 +53,7 @@ test("compareHtml: a slim credit line above the title and the 'Made with Micheli
   const html = compareHtml([], [], 0);
   assert.match(
     html,
-    /<body><p class="made-top">Made with Michelin · npm i -g michelin-eval · <a href="https:\/\/github\.com\/krishansubudhi\/michelin">GitHub<\/a><\/p><header class="bar">/,
+    /<body><p class="made-top">Made with Michelin · npm install -g github:krishansubudhi\/michelin · <a href="https:\/\/github\.com\/krishansubudhi\/michelin">GitHub<\/a><\/p><header class="bar">/,
   );
   assert.match(
     html,
