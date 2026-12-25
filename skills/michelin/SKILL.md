@@ -13,10 +13,12 @@ expectation from that evidence alone. It needs Node 22.18+ and the `claude` CLI,
 ## Install
 
 ```sh
-npm install -g michelin-eval
+npm install -g github:krishansubudhi/michelin
 mkdir my-evals && cd my-evals && michelin init   # michelin.json + the toy subject in subjects/toy
 michelin run                                     # toy-country passes; toy-name, the must-fail control, fails
 ```
+
+The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
 
 ## Words
 
