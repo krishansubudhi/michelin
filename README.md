@@ -86,6 +86,7 @@ file (default `./combined-report.html`), `--title` the heading.
 - **Ready-made subjects and quick checks:** `michelin subjects/claude_code cujs/sanity/` (also `subjects/agy`; `p_` cases must pass, `f_` cases must fail)
 - **Compare two runs, blind (A/B):** [docs/compare.md](docs/compare.md)
 - **How it works, roles, judges:** [docs/concepts.md](docs/concepts.md)
+- **Block a pull request on a failing CUJ:** `michelin run --fail-on-fail` exits 3, [CI example](docs/settings.md#in-ci)
 - **Every flag and setting:** [docs/settings.md](docs/settings.md), or `michelin --help`
 - **Subjects outside this repo:** [docs/external-subjects.md](docs/external-subjects.md)
 - **A real result, OpenCode:** [RESULTS.md](subjects/opencode/RESULTS.md), [how to run it](docs/opencode.md)

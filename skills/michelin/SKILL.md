@@ -122,7 +122,7 @@ michelin run subjects/myapp subjects/myapp/cujs/login.yaml --runs 3
 ```
 
 It prints one `PASS`/`FAIL` line per CUJ, the `run dir:` and report.html as a `file://` URL. `michelin run --help`
-lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`).
+lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`, `--fail-on-fail`).
 
 ## Read the result and fix
 

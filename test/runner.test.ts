@@ -142,7 +142,7 @@ test("a good run: construct once, each CUJ once in order, then destruct once alo
   const run = await runSubject(ctx, "subj", [...two]);
   assert.deepEqual(run.cujs, { "chat-one": "done", "chat-two": "done" });
   assert.deepEqual(run.scores, ok2);
-  assert.equal(exitCode(run), 0);
+  assert.equal(exitCode([run]), 0);
   assert.deepEqual(
     [
       ...calls.slice(0, 3).map((c) => c[0]),
@@ -213,7 +213,7 @@ test("a failed setup skips every CUJ: no executor, no judge, still destructs, ex
       ["C", "D"],
       "no executor or judge call",
     );
-    assert.equal(exitCode(run), 1);
+    assert.equal(exitCode([run]), 1);
     const saved = runJson(ctx);
     assert.equal(saved.setup, "failed");
     assert.match(saved.setupError, why);

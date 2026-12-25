@@ -6,17 +6,21 @@ import { NO_CUJS, UsageError, helpText, parseCli, pickTargets } from "../src/run
 const usage = (re: RegExp | string) => (e: unknown) =>
   e instanceof UsageError && (typeof re === "string" ? e.message === re : re.test(e.message));
 
-test("the command line: subject, CUJs, --settings, --all-judges, --baseline, and --help naming its command", () => {
+test("the command line: subject, CUJs, --settings, --all-judges, --baseline, --fail-on-fail, and --help naming its command", () => {
   assert.deepEqual(parseCli(["s", "a.yaml", "b.yaml"]), {
     command: "run",
     subject: "s",
     picked: ["a.yaml", "b.yaml"],
     settingsPath: undefined,
     judging: { all: false, baselines: [] },
+    failOnFail: false,
     flags: { executor: undefined, judges: undefined, runs: undefined },
   });
   const j = parseCli(["--all-judges", "--baseline", "r1", "--baseline", "r2", "s", "a.yaml"]);
   assert.deepEqual(j?.command === "run" && j.judging, { all: true, baselines: ["r1", "r2"] });
+  const f = parseCli(["run", "--fail-on-fail", "s", "a.yaml"]);
+  assert.deepEqual(f?.command === "run" && [f.failOnFail, f.picked], [true, ["a.yaml"]]);
+  assert.ok(helpText("run").includes("--fail-on-fail"));
   const s = (argv: string[]) => {
     const r = parseCli(argv);
     return r?.command === "run" && r.settingsPath;

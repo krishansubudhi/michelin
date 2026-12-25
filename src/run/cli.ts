@@ -40,6 +40,8 @@ export const RUN_USAGE = `usage: michelin run [options] [<subject> <cuj> [cuj ..
                     fails an expectation, gives no valid result, or differs from --baseline; then the majority wins)
   --baseline dir    an earlier run folder whose <cuj-id>/verdict.json is the baseline verdict
                     (repeatable, first match wins)
+  --fail-on-fail    exit 3 when any CUJ fails or is not judged, e.g. to block a pull request in CI
+                    (default: exit 0, a failing CUJ is a result; a failed setup exits 1 either way)
   -h, --help        show this help
 Settings come from flags, then ./michelin.json (any subset of constructor, executor, destructor, judge, subject, cujs,
 runs, pair_judges, tiebreak, sandbox_hide), then the built-in defaults/settings.json; a --settings file replaces
@@ -184,7 +186,7 @@ function noCombineFlags<V extends { out?: string; title?: string }>(values: V, t
  *
  * @param positionals Every positional, e.g. ["run", "subjects/toy", "a.yaml"] or ["subjects/toy", "a.yaml"].
  * @param values      parseArgs values, e.g. {executor: "claude-sonnet-5-5", runs: "2"}.
- * @returns           {command: "run", subject, picked, settingsPath, judging: {all, baselines}, flags: {executor, judges, runs}}.
+ * @returns           {command: "run", subject, picked, settingsPath, judging: {all, baselines}, failOnFail, flags: {executor, judges, runs}}.
  * @throws            A UsageError on a bad --runs, or --hide / --tiebreak (compare's flags).
  */
 function runArgs(
@@ -197,6 +199,7 @@ function runArgs(
     runs?: string;
     "all-judges"?: boolean;
     baseline?: string[];
+    "fail-on-fail"?: boolean;
     hide?: string[];
     tiebreak?: string;
   },
@@ -210,6 +213,7 @@ function runArgs(
     picked,
     settingsPath: values.settings,
     judging: { all: values["all-judges"] ?? false, baselines: values.baseline ?? [] },
+    failOnFail: values["fail-on-fail"] ?? false,
     flags: { executor: values.executor ?? values.model, judges: values.judges, runs: parseRuns(values.runs) },
   };
 }
@@ -224,7 +228,8 @@ function runArgs(
  *             for `michelin combine a --out f --title t` {command: "combine", runs: ["a"], out: "f", title: "t"};
  *             otherwise command "run", subject (undefined if none given), picked (CUJ
  *             files, maybe []), settingsPath (undefined unless --settings is given), judging: all (true with
- *             --all-judges) and baselines (the --baseline folders in order, [] if none), and flags {executor, judges, runs};
+ *             --all-judges) and baselines (the --baseline folders in order, [] if none), failOnFail (true with --fail-on-fail),
+ *             and flags {executor, judges, runs};
  *             --model is a silent alias of --executor.
  * @throws     On an unknown flag; a UsageError (exit 2) on a bad --runs, compare with under two runs, or --hide
  *             outside compare, combine with no folder, or --out / --title outside combine.
@@ -241,6 +246,7 @@ export function parseCli(argv: string[]) {
       runs: { type: "string" },
       "all-judges": { type: "boolean" },
       baseline: { type: "string", multiple: true },
+      "fail-on-fail": { type: "boolean" },
       hide: { type: "string", multiple: true },
       tiebreak: { type: "string" },
       out: { type: "string" },

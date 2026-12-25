@@ -39,10 +39,38 @@ Any subset of these keys. An unknown or mistyped key is an error.
 - `--settings file`: reads this file instead of `./michelin.json`.
 - `--all-judges`: every judge scores every CUJ.
 - `--baseline dir`: an earlier run folder whose `<cuj-id>/verdict.json` is the baseline verdict (repeatable, first match wins).
+- `--fail-on-fail`: exits 3 when any CUJ fails or is not judged. See [In CI](#in-ci).
 
 `michelin compare` takes `--judges`, `--tiebreak speed|none`, `--settings` and `--hide tok` (repeatable; also scrubs `tok` from what the judges see). See [compare.md](compare.md).
 
 Each command prints its own flags and an example: `michelin run --help`, `michelin compare --help`, `michelin init --help`.
+
+## In CI
+
+A failing CUJ is a result, so `michelin run` exits 0 on it. With `--fail-on-fail` it exits 3 instead, which fails a CI step:
+
+| exit code | meaning                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| `0`       | every CUJ passed; without `--fail-on-fail`, the run finished                                                    |
+| `1`       | setup failed, or another error                                                                                  |
+| `2`       | bad command line                                                                                                |
+| `3`       | only with `--fail-on-fail`: a CUJ failed, was not judged, or its agent broke (with `--runs n`, in any of its n) |
+
+```yaml
+on: pull_request
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install -g github:krishansubudhi/michelin @anthropic-ai/claude-code
+      - run: michelin run subjects/myapp subjects/myapp/cujs/smoke/ --fail-on-fail
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+```
+
+Every run makes paid model calls: setup, the executor, teardown and at least one judge per CUJ, times `--runs`. Keep the [must-fail control](concepts.md#the-must-fail-control) out of the folder you pass here: it fails by design, so the step would never go green. GitHub gives pull requests from forks no secrets, so the step fails on those.
 
 ## Environment variables
 
