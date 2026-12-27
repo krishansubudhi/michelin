@@ -29,7 +29,7 @@ A CUJ (critical user journey) is one test case: what a user does and what should
 
 Every role is a `claude -p` call with `bypassPermissions`: run subjects you don't trust in a sandbox or a VM. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts.
 
-**Built on LangGraph, the OpenAI Agents SDK or the Claude Agent SDK?** [`examples/`](examples) has a copyable agent and three journeys for each, including a must-fail control.
+**Built on LangGraph, the OpenAI Agents SDK or the Claude Agent SDK?** [`examples/`](https://github.com/krishansubudhi/michelin/tree/main/examples) has a copyable agent and three journeys for each, including a must-fail control.
 
 ## Findings on real projects
 
@@ -39,25 +39,25 @@ We tested three open source coding agents on 2026-12-24 and posted the results o
 - **Crush v1.2.1:** a model name in the config that isn't in the catalog was swapped for another model with no message, 3 of 3 runs ([comment](https://github.com/charmbracelet/crush/issues/3671#issuecomment-8059188434)). `crush run` sent a `curl` POST that `crush --yolo run` blocked, 3 of 3 each ([comment](https://github.com/charmbracelet/crush/issues/4422#issuecomment-8059188831)).
 - **goose v1.64.0:** when tool summaries and compaction fell in the same turn, the user's request was missing from the next model request, 9 of 9 runs ([comment](https://github.com/aaif-goose/goose/pull/13677#issuecomment-8059343466)). Auto summaries do start, at 26 earlier tool calls on a 128k context ([comment](https://github.com/aaif-goose/goose/issues/13406#issuecomment-8059343099)).
 
-Independent tests, mostly with a scripted endpoint instead of a real model. Tables and limits: [docs/findings-2026-12.md](docs/findings-2026-12.md).
+Independent tests, mostly with a scripted endpoint instead of a real model. Tables and limits: [docs/findings-2026-12.md](https://github.com/krishansubudhi/michelin/blob/main/docs/findings-2026-12.md).
 
 ## What a run looks like
 
-![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](docs/michelin-run.gif)
+![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/michelin-run.gif)
 
 **Evaluate one agent**
 
-![A Michelin run report: OpenCode on Qwen 3.8 27B, one SWE-bench Lite task, pass rate, cost and each step](docs/run-report.png)
+![A Michelin run report: OpenCode on Qwen 3.8 27B, one SWE-bench Lite task, pass rate, cost and each step](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/run-report.png)
 
 **Compare two**
 
-![A Michelin compare report: Qwen 3.8 27B beats Gemma 4 26B 4-0-1 on five SWE-bench Lite tasks, judged blind](docs/compare-report.png)
+![A Michelin compare report: Qwen 3.8 27B beats Gemma 4 26B 4-0-1 on five SWE-bench Lite tasks, judged blind](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/compare-report.png)
 
-OpenCode on Qwen 3.8 27B vs Gemma 4 26B, five SWE-bench Lite tasks, judged blind to the tests: [results](subjects/opencode/RESULTS.md), [reproduce it](subjects/opencode/README.md).
+OpenCode on Qwen 3.8 27B vs Gemma 4 26B, five SWE-bench Lite tasks, judged blind to the tests: [results](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/RESULTS.md), [reproduce it](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/README.md).
 
-**[Results page](https://krishansubudhi.github.io/michelin/):** every published run as a sortable leaderboard, built from [`results/`](results); add your own by pull request.
+**[Results page](https://krishansubudhi.github.io/michelin/):** every published run as a sortable leaderboard, built from [`results/`](https://github.com/krishansubudhi/michelin/tree/main/results); add your own by pull request.
 
-**[Scoreboard](docs/scoreboard.md):** Claude Code, Antigravity and OpenCode on the same 11 CUJs, with the commands to rerun any row or add your own.
+**[Scoreboard](https://github.com/krishansubudhi/michelin/blob/main/docs/scoreboard.md):** Claude Code, Antigravity and OpenCode on the same 11 CUJs, with the commands to rerun any row or add your own.
 
 ## Free model-switch verdict (5 a week)
 
@@ -86,12 +86,12 @@ file (default `./combined-report.html`), `--title` the heading.
 - **Write your own subject and CUJs, run them, fix failures:** tell your coding agent "Load the skill `skills/michelin/SKILL.md` and follow it." It is one markdown file in this repo and in the npm package.
 - **Keep the agent away from the answers** (`michelin-sandboxed`): [the skill](skills/michelin/SKILL.md#sandbox)
 - **Ready-made subjects and quick checks:** `michelin subjects/claude_code cujs/sanity/` (also `subjects/agy`; `p_` cases must pass, `f_` cases must fail)
-- **Compare two runs, blind (A/B):** [docs/compare.md](docs/compare.md)
-- **How it works, roles, judges:** [docs/concepts.md](docs/concepts.md)
-- **Block a pull request on a failing CUJ:** `michelin run --fail-on-fail` exits 3, [CI example](docs/settings.md#in-ci)
-- **Every flag and setting:** [docs/settings.md](docs/settings.md), or `michelin --help`
-- **Subjects outside this repo:** [docs/external-subjects.md](docs/external-subjects.md)
-- **A real result, OpenCode:** [RESULTS.md](subjects/opencode/RESULTS.md), [how to run it](docs/opencode.md)
-- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Compare two runs, blind (A/B):** [docs/compare.md](https://github.com/krishansubudhi/michelin/blob/main/docs/compare.md)
+- **How it works, roles, judges:** [docs/concepts.md](https://github.com/krishansubudhi/michelin/blob/main/docs/concepts.md)
+- **Block a pull request on a failing CUJ:** `michelin run --fail-on-fail` exits 3, [CI example](https://github.com/krishansubudhi/michelin/blob/main/docs/settings.md#in-ci)
+- **Every flag and setting:** [docs/settings.md](https://github.com/krishansubudhi/michelin/blob/main/docs/settings.md), or `michelin --help`
+- **Subjects outside this repo:** [docs/external-subjects.md](https://github.com/krishansubudhi/michelin/blob/main/docs/external-subjects.md)
+- **A real result, OpenCode:** [RESULTS.md](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/RESULTS.md), [how to run it](https://github.com/krishansubudhi/michelin/blob/main/docs/opencode.md)
+- **Contributing:** [CONTRIBUTING.md](https://github.com/krishansubudhi/michelin/blob/main/CONTRIBUTING.md)
 
 MIT licensed.
