@@ -1,6 +1,6 @@
 {
   "name": "michelin-eval",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Eval harness for AI agents: describe user journeys in plain words, LLM judges score the evidence.",
   "license": "MIT",
   "keywords": [

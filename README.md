@@ -17,7 +17,7 @@ michelin init     # michelin.json and the toy subject
 michelin run --bypass-permissions   # about a minute; the flag is explained below
 ```
 
-The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
+From npm, use `npm install -g michelin-eval@^0.2.0`: npm versions before 0.2.0 bypass permission checks on every call.
 
 ```
 PASS  toy-country  passed 2/2  (done)
