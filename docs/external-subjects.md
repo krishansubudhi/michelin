@@ -2,5 +2,5 @@ Keep your own subjects in a repo of their own and point `MICHELIN_SUBJECTS` at i
 
 ```sh
 export MICHELIN_SUBJECTS=~/my-subjects
-michelin run my-app my-app/cujs/smoke/ --settings settings/my-app.json
+michelin run --bypass-permissions my-app my-app/cujs/smoke/ --settings settings/my-app.json
 ```

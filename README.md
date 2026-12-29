@@ -14,7 +14,7 @@ Needs Node 22.18+, `python3` and the [`claude` CLI](https://docs.anthropic.com/e
 npm install -g github:krishansubudhi/michelin
 mkdir my-evals && cd my-evals
 michelin init     # michelin.json and the toy subject
-michelin run      # about a minute
+michelin run --bypass-permissions   # about a minute; the flag is explained below
 ```
 
 The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
@@ -27,7 +27,7 @@ total: 1/2 CUJs passed
 
 A CUJ (critical user journey) is one test case: what a user does and what should be true afterwards. `toy-name` is the must-fail control, so that FAIL is the healthy result. The report is `.runs/<runid>/<cuj-id>/report.html`.
 
-Every role is a `claude -p` call with `bypassPermissions`: run subjects you don't trust in a sandbox or a VM. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts.
+Every role is a `claude -p` call. Setup, the executor and teardown run your subject's commands through Bash, and Claude Code's permission checks refuse those when nobody is there to approve them. So a plain `michelin run` stops before any model call and says so. `--bypass-permissions` is the opt-in: those three roles then run with `bypassPermissions`, no checks at all, so use it on subjects you trust, or in a sandbox or a VM. Judges have no tools and never get it. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts.
 
 **Built on LangGraph, the OpenAI Agents SDK or the Claude Agent SDK?** [`examples/`](https://github.com/krishansubudhi/michelin/tree/main/examples) has a copyable agent and three journeys for each, including a must-fail control.
 
@@ -85,10 +85,10 @@ file (default `./combined-report.html`), `--title` the heading.
 
 - **Write your own subject and CUJs, run them, fix failures:** tell your coding agent "Load the skill `skills/michelin/SKILL.md` and follow it." It is one markdown file in this repo and in the npm package.
 - **Keep the agent away from the answers** (`michelin-sandboxed`): [the skill](skills/michelin/SKILL.md#sandbox)
-- **Ready-made subjects and quick checks:** `michelin subjects/claude_code cujs/sanity/` (also `subjects/agy`; `p_` cases must pass, `f_` cases must fail)
+- **Ready-made subjects and quick checks:** `michelin run --bypass-permissions subjects/claude_code cujs/sanity/` (also `subjects/agy`; `p_` cases must pass, `f_` cases must fail)
 - **Compare two runs, blind (A/B):** [docs/compare.md](https://github.com/krishansubudhi/michelin/blob/main/docs/compare.md)
 - **How it works, roles, judges:** [docs/concepts.md](https://github.com/krishansubudhi/michelin/blob/main/docs/concepts.md)
-- **Block a pull request on a failing CUJ:** `michelin run --fail-on-fail` exits 3, [CI example](https://github.com/krishansubudhi/michelin/blob/main/docs/settings.md#in-ci)
+- **Block a pull request on a failing CUJ:** `michelin run --bypass-permissions --fail-on-fail` exits 3, [CI example](https://github.com/krishansubudhi/michelin/blob/main/docs/settings.md#in-ci)
 - **Every flag and setting:** [docs/settings.md](https://github.com/krishansubudhi/michelin/blob/main/docs/settings.md), or `michelin --help`
 - **Subjects outside this repo:** [docs/external-subjects.md](https://github.com/krishansubudhi/michelin/blob/main/docs/external-subjects.md)
 - **A real result, OpenCode:** [RESULTS.md](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/RESULTS.md), [how to run it](https://github.com/krishansubudhi/michelin/blob/main/docs/opencode.md)

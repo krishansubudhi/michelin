@@ -62,7 +62,7 @@ Reproduce one CUJ at a time (one `michelin run` per CUJ file):
 
 ```sh
 for f in subjects/coding-agents/cujs/*/*.yaml; do
-  AGENT=opencode AGENT_MODEL=ollama/inkling-2-mini:26b-a5b michelin run subjects/coding-agents "$f"
+  AGENT=opencode AGENT_MODEL=ollama/inkling-2-mini:26b-a5b michelin run --bypass-permissions subjects/coding-agents "$f"
 done
 ```
 
@@ -135,7 +135,7 @@ From a clone of this repo, with `michelin` installed (`npm install -g github:kri
 
 ```sh
 C=subjects/coding-agents/cujs
-run() { for d in peculiar coding-agents; do michelin run subjects/coding-agents $C/$d/; done; }
+run() { for d in peculiar coding-agents; do michelin run --bypass-permissions subjects/coding-agents $C/$d/; done; }
 
 # Claude Code + Sonnet 5.5, and + Opus 5.5
 AGENT=claude AGENT_MODEL=claude-sonnet-5-5 AGENT_EFFORT=medium run

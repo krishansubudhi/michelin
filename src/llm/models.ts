@@ -29,6 +29,8 @@ export type CallOpts = {
   schema?: Schema;
   /** Built-in tools it may use, passed as --tools: "" for none (judges), e.g. "Bash,Read"; omit for the default set. */
   tools?: string;
+  /** Run its tools with no permission checks (michelin run --bypass-permissions); default false: claude's normal checks. */
+  bypass?: boolean;
   /** Run in a fresh temp folder instead of the current one, so it can't wander into the repo by accident. */
   scratch?: boolean;
 };
@@ -37,7 +39,7 @@ export type CallOpts = {
  * The claude CLI command for one pick: the program, then its arguments.
  *
  * @param pick   Model and effort, e.g. {model: "claude-opus-5-5", effort: "high"}.
- * @param opts   schema and tools, e.g. {schema: JUDGE, tools: ""}.
+ * @param opts   schema, tools and bypass, e.g. {schema: JUDGE, tools: ""} or {schema: SETUP, bypass: true}.
  * @returns      ["claude", args], always hermetic (no settings files, no MCP) with --output-format json.
  */
 export function command({ model, effort }: Pick, opts: CallOpts = {}): [string, string[]] {
@@ -48,7 +50,7 @@ export function command({ model, effort }: Pick, opts: CallOpts = {}): [string, 
     "--effort",
     effort,
     "--permission-mode",
-    "bypassPermissions",
+    opts.bypass ? "bypassPermissions" : "default",
     "--setting-sources",
     "user",
     "--strict-mcp-config",

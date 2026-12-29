@@ -15,7 +15,7 @@ test("init writes michelin.json and copies the toy subject, printing absolute pa
   assert.deepEqual(init(cwd, PKG_ROOT), [
     `wrote ${join(cwd, "michelin.json")}`,
     `copied the toy subject to ${join(cwd, "subjects", "toy")}`,
-    "next: michelin run",
+    "next: michelin run --bypass-permissions",
   ]);
   for (const f of ["setup.md", "howtorun.md", "teardown.md", "toy.py", "cujs/toy/country.yaml"])
     assert.ok(existsSync(join(cwd, "subjects/toy", f)), `subjects/toy/${f} missing`);

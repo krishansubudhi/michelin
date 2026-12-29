@@ -3,9 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   executorPrompt,
   constructorPrompt,
@@ -14,7 +14,7 @@ import {
   SKIPPED,
   type Ctx,
 } from "../src/run/runner.ts";
-import { NO_CUJS } from "../src/run/cli.ts";
+import { NEEDS_BYPASS, NO_CUJS } from "../src/run/cli.ts";
 import { exitCode } from "../src/run/summary.ts";
 import { loadCuj, type Cuj } from "../src/run/cujs.ts";
 import type { Judging } from "../src/llm/judge.ts";
@@ -162,6 +162,27 @@ test("a good run: construct once, each CUJ once in order, then destruct once alo
   assert.match(calls[1][1], /HOWTO-DOC[\s\S]*one/);
   assert.match(calls.find((c) => c[0] === "D")![1], /TEARDOWN-DOC/);
   assert.equal(calls[1][2], 7, "executor gets the CUJ's timeout_s");
+});
+
+test("bypass reaches setup, the executor and teardown, never a judge; off unless the run opts in", async () => {
+  for (const bypass of [undefined, true]) {
+    const { ctx } = fake(happy);
+    const seen: [string, boolean | undefined][] = [];
+    const llm: Ctx["llm"] = (m, p, o) => (seen.push([m.model, o?.bypass]), ctx.llm(m, p, o));
+    await runSubject({ ...ctx, llm, settings: { ...settings, bypass } }, "subj", [two[0]]);
+    for (const [m, b] of seen) assert.equal(b, m === "J" ? undefined : bypass, m);
+    assert.equal(seen.length, 4);
+  }
+});
+
+test("a run without --bypass-permissions stops with one line, before any claude call or run folder", () => {
+  const dir = tmp("no-bypass-");
+  writeFileSync(join(dir, "claude"), `#!/bin/sh\ntouch "${dir}/called"\n`, { mode: 0o755 });
+  const args = [resolve("src/run/runner.ts"), resolve("subjects/toy"), resolve("subjects/toy/cujs/toy/")];
+  const env = { ...process.env, PATH: `${dir}:${process.env.PATH}` };
+  const p = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8", env });
+  assert.deepEqual([p.status, p.stdout, p.stderr], [1, "", `${NEEDS_BYPASS}\n`]);
+  assert.deepEqual(readdirSync(dir), ["claude"]);
 });
 
 test("a good run writes run.json with every session, and each role's typed JSON", async () => {

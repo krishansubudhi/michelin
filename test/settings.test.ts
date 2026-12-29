@@ -113,6 +113,7 @@ test("a bad file field or flag is refused, naming the file and the field (--exec
     [{ pair_judges: 0 }, /michelin.json: field "pair_judges"/],
     [{ pair_judges: "2" }, /michelin.json: field "pair_judges"/],
     [{ subject: 3 }, /michelin.json: field "subject"/],
+    [{ bypass: true }, /michelin.json: unknown field "bypass"/],
     [{ sandbox_hide: "~/answers" }, /michelin.json: field "sandbox_hide"/],
     [{ cujs: "a.yaml" }, /michelin.json: field "cujs"/],
     [{ executor: "m" }, /michelin.json: field "executor"/],
@@ -131,6 +132,8 @@ test("loadConfig reads ./michelin.json when present, or the --settings file inst
   writeFileSync(join(cwd, "other.json"), JSON.stringify({ runs: 3 }));
   const c = loadConfig({ flags: {}, cwd, judging: { all: true, baselines: [] } });
   assert.deepEqual([c.subject, c.runs, c.settings.judging], ["subjects/toy", 2, { all: true, baselines: [] }]);
+  const b = loadConfig({ flags: {}, cwd, judging: { all: false, baselines: [] }, bypass: true });
+  assert.equal(b.settings.bypass, true, "--bypass-permissions, from the command line only");
   const o3 = loadConfig({ settingsPath: "other.json", flags: {}, cwd });
   assert.deepEqual([o3.subject, o3.runs], [undefined, 3], "--settings replaces michelin.json");
   assert.equal(loadConfig({ flags: { runs: 4 }, cwd }).runs, 4);

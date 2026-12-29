@@ -42,13 +42,16 @@ export const RUN_USAGE = `usage: michelin run [options] [<subject> <cuj> [cuj ..
                     (repeatable, first match wins)
   --fail-on-fail    exit 3 when any CUJ fails or is not judged, e.g. to block a pull request in CI
                     (default: exit 0, a failing CUJ is a result; a failed setup exits 1 either way)
+  --bypass-permissions
+                    let setup, the executor and teardown run commands with no permission checks (claude's
+                    bypassPermissions); without it a run stops before any model call. Judges have no tools
   -h, --help        show this help
 Settings come from flags, then ./michelin.json (any subset of constructor, executor, destructor, judge, subject, cujs,
 runs, pair_judges, tiebreak, sandbox_hide), then the built-in defaults/settings.json; a --settings file replaces
 ./michelin.json.
 A subject, CUJ or settings path that does not exist as given is looked up under each folder in MICHELIN_SUBJECTS
 (colon-separated), e.g. MICHELIN_SUBJECTS=~/my-subjects michelin run my-app my-app/cujs/smoke/
-example: michelin run subjects/toy subjects/toy/cujs/toy/country.yaml --executor claude-sonnet-5-5@high`;
+example: michelin run subjects/toy subjects/toy/cujs/toy/country.yaml --bypass-permissions`;
 
 /** Printed by `michelin compare --help`, and under a compare usage error. */
 export const COMPARE_USAGE = `usage: michelin compare [--judges a,b@e] [--tiebreak speed|none] [--settings file] [--hide tok]...
@@ -98,6 +101,10 @@ export function helpText(topic?: Topic): string {
 
 /** The error when no CUJ is named; a UsageError, so main prints it under RUN_USAGE and exits 2, before any setup. */
 export const NO_CUJS = "no CUJs given; list CUJ yaml files after the subject, or set cujs in michelin.json";
+
+/** The error when a run lacks --bypass-permissions; main throws it before any model call. */
+export const NEEDS_BYPASS =
+  "michelin: stopped before any model call: Claude Code's permission checks would refuse the Bash commands of setup, the executor and teardown, with nobody there to approve them. To run them unchecked, add --bypass-permissions (a subject you trust, or a sandbox or VM).";
 
 /** A bad command line: main prints the error under the help of `topic` (the overview if none) and exits 2. */
 export class UsageError extends Error {
@@ -186,7 +193,7 @@ function noCombineFlags<V extends { out?: string; title?: string }>(values: V, t
  *
  * @param positionals Every positional, e.g. ["run", "subjects/toy", "a.yaml"] or ["subjects/toy", "a.yaml"].
  * @param values      parseArgs values, e.g. {executor: "claude-sonnet-5-5", runs: "2"}.
- * @returns           {command: "run", subject, picked, settingsPath, judging: {all, baselines}, failOnFail, flags: {executor, judges, runs}}.
+ * @returns           {command: "run", subject, picked, settingsPath, judging: {all, baselines}, failOnFail, bypass, flags: {executor, judges, runs}}.
  * @throws            A UsageError on a bad --runs, or --hide / --tiebreak (compare's flags).
  */
 function runArgs(
@@ -200,6 +207,7 @@ function runArgs(
     "all-judges"?: boolean;
     baseline?: string[];
     "fail-on-fail"?: boolean;
+    "bypass-permissions"?: boolean;
     hide?: string[];
     tiebreak?: string;
   },
@@ -214,6 +222,7 @@ function runArgs(
     settingsPath: values.settings,
     judging: { all: values["all-judges"] ?? false, baselines: values.baseline ?? [] },
     failOnFail: values["fail-on-fail"] ?? false,
+    bypass: values["bypass-permissions"] ?? false,
     flags: { executor: values.executor ?? values.model, judges: values.judges, runs: parseRuns(values.runs) },
   };
 }
@@ -228,7 +237,7 @@ function runArgs(
  *             for `michelin combine a --out f --title t` {command: "combine", runs: ["a"], out: "f", title: "t"};
  *             otherwise command "run", subject (undefined if none given), picked (CUJ
  *             files, maybe []), settingsPath (undefined unless --settings is given), judging: all (true with
- *             --all-judges) and baselines (the --baseline folders in order, [] if none), failOnFail (true with --fail-on-fail),
+ *             --all-judges) and baselines (the --baseline folders in order, [] if none), failOnFail (true with --fail-on-fail), bypass (true with --bypass-permissions),
  *             and flags {executor, judges, runs};
  *             --model is a silent alias of --executor.
  * @throws     On an unknown flag; a UsageError (exit 2) on a bad --runs, compare with under two runs, or --hide
@@ -247,6 +256,7 @@ export function parseCli(argv: string[]) {
       "all-judges": { type: "boolean" },
       baseline: { type: "string", multiple: true },
       "fail-on-fail": { type: "boolean" },
+      "bypass-permissions": { type: "boolean" },
       hide: { type: "string", multiple: true },
       tiebreak: { type: "string" },
       out: { type: "string" },

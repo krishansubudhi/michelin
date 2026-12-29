@@ -21,9 +21,9 @@ Each CUJ runs on a fresh start, as its own run folder; `michelin run` prints a `
 
 ```sh
 export MICHELIN_SWE=$PWD/subjects/opencode/swe
-OPENCODE_MODEL=ollama/qwen3.8:27b OPENCODE_TOOLS_OFF=todowrite michelin run subjects/opencode subjects/opencode/cujs/swe/ | tee qwen.log
+OPENCODE_MODEL=ollama/qwen3.8:27b OPENCODE_TOOLS_OFF=todowrite michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/swe/ | tee qwen.log
 ollama stop qwen3.8:27b
-OPENCODE_MODEL=ollama/gemma4:26b-mlx OPENCODE_TOOLS_OFF=todowrite michelin run subjects/opencode subjects/opencode/cujs/swe/ | tee gemma.log
+OPENCODE_MODEL=ollama/gemma4:26b-mlx OPENCODE_TOOLS_OFF=todowrite michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/swe/ | tee gemma.log
 ```
 
 Time: on an M-series Mac mini, the five tasks took about 35 minutes for Qwen and 20 for Gemma (2026-11-18), plus model load. Michelin's own roles cost about $0.19 in `claude` calls per task, so about $1 per model; OpenCode on Ollama costs nothing.
@@ -72,8 +72,8 @@ To reproduce, run Gemma with the tool on, then off, and compare the two:
 
 ```sh
 export MICHELIN_SWE=$PWD/subjects/opencode/swe
-OPENCODE_MODEL=ollama/gemma4:26b-mlx michelin run subjects/opencode subjects/opencode/cujs/swe/ | tee gemma-before.log
-OPENCODE_MODEL=ollama/gemma4:26b-mlx OPENCODE_TOOLS_OFF=todowrite michelin run subjects/opencode subjects/opencode/cujs/swe/ | tee gemma-after.log
+OPENCODE_MODEL=ollama/gemma4:26b-mlx michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/swe/ | tee gemma-before.log
+OPENCODE_MODEL=ollama/gemma4:26b-mlx OPENCODE_TOOLS_OFF=todowrite michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/swe/ | tee gemma-after.log
 python3 subjects/opencode/swe/blind.py /tmp/blind/gemma-before ollama/gemma4:26b-mlx $(cujdirs gemma-before.log)
 python3 subjects/opencode/swe/blind.py /tmp/blind/gemma-after ollama/gemma4:26b-mlx $(cujdirs gemma-after.log)
 michelin compare gemma-before=/tmp/blind/gemma-before gemma-after=/tmp/blind/gemma-after

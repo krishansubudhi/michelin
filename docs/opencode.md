@@ -3,7 +3,7 @@
 ```sh
 npm install -g opencode-ai
 export OPENCODE_MODEL=ollama/<model>   # an Ollama model with tool calls; the recorded run used Gemma 4 26B
-node src/run/runner.ts subjects/opencode subjects/opencode/cujs/opencode/
+node src/run/runner.ts --bypass-permissions subjects/opencode subjects/opencode/cujs/opencode/
 ```
 
 A healthy run ends `total: 2/3 CUJs passed`; the one FAIL is `opencode-fail_control`. Scores from a real run are in [`subjects/opencode/RESULTS.md`](../subjects/opencode/RESULTS.md).

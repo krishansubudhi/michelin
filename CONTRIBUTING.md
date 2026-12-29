@@ -7,7 +7,7 @@ npm install        # one runtime dependency (yaml), plus the lint tools
 git config core.hooksPath hooks   # turn on the pre-commit hook
 npm test           # unit tests: no LLM, about 1 s
 npm run lint       # tsc + eslint + prettier
-node src/run/runner.ts subjects/toy subjects/toy/cujs/toy/
+node src/run/runner.ts --bypass-permissions subjects/toy subjects/toy/cujs/toy/
 ```
 
 Optional: `npm link` puts `michelin` on your PATH (set `npm config set prefix ~/.local` first).

@@ -39,6 +39,7 @@ Any subset of these keys. An unknown or mistyped key is an error.
 - `--settings file`: reads this file instead of `./michelin.json`.
 - `--all-judges`: every judge scores every CUJ.
 - `--baseline dir`: an earlier run folder whose `<cuj-id>/verdict.json` is the baseline verdict (repeatable, first match wins).
+- `--bypass-permissions`: setup, the executor and teardown run commands with no permission checks (`claude --permission-mode bypassPermissions`). Without it a run stops before any model call, because Claude Code would refuse those commands with nobody there to approve them. Flag only, never a `michelin.json` key. Judges have no tools and never get it.
 - `--fail-on-fail`: exits 3 when any CUJ fails or is not judged. See [In CI](#in-ci).
 
 `michelin compare` takes `--judges`, `--tiebreak speed|none`, `--settings` and `--hide tok` (repeatable; also scrubs `tok` from what the judges see). See [compare.md](compare.md).
@@ -66,7 +67,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm install -g github:krishansubudhi/michelin @anthropic-ai/claude-code
-      - run: michelin run subjects/myapp subjects/myapp/cujs/smoke/ --fail-on-fail
+      - run: michelin run --bypass-permissions subjects/myapp subjects/myapp/cujs/smoke/ --fail-on-fail
         env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
 ```
 
@@ -74,7 +75,7 @@ Every run makes paid model calls: setup, the executor, teardown and at least one
 
 ## Environment variables
 
-- `MICHELIN_SUBJECTS`: colon-separated folders. A subject, CUJ or `--settings` path that does not exist as given is looked up under each, e.g. `MICHELIN_SUBJECTS=~/my-subjects michelin my-app my-app/cujs/smoke/`.
+- `MICHELIN_SUBJECTS`: colon-separated folders. A subject, CUJ or `--settings` path that does not exist as given is looked up under each, e.g. `MICHELIN_SUBJECTS=~/my-subjects michelin run --bypass-permissions my-app my-app/cujs/smoke/`.
 - `MICHELIN_TMP`: the folder for the run lock and scratch space, instead of the per-user `<os temp>/michelin-<user>` (e.g. `/tmp/michelin-agent`). Only one michelin runs at a time per lock folder; to hold one lock across OS users, point every user's `MICHELIN_TMP` at one shared folder made `chmod 1777`.
 - `MICHELIN_SANDBOX_HIDE`: colon-separated folders, added to `sandbox_hide` from `michelin.json`. Use it when you start `michelin-sandboxed` by hand, outside `michelin run`.
 
