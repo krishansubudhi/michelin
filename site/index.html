@@ -299,7 +299,7 @@
 npm install -g github:krishansubudhi/michelin  # or: npm install, then node bin/michelin.js
 # each row's details list the suite's setup line and its own command, e.g.
 C=subjects/coding-agents/cujs
-run() { for d in peculiar coding-agents; do michelin run subjects/coding-agents $C/$d/; done; }
+run() { for d in peculiar coding-agents; do michelin run --bypass-permissions subjects/coding-agents $C/$d/; done; }
 AGENT=claude AGENT_MODEL=claude-sonnet-5-5 AGENT_EFFORT=medium run</code></pre>
       <p>
         Each run prints a <code>run dir:</code>. Its <code>report.html</code> has every step, the agent's reply and each

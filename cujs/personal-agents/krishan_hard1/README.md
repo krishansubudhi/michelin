@@ -97,8 +97,8 @@ Run folders are `.runs/2026-11-24T<id>`.
 ## Run it
 
 ```
-michelin subjects/claude_code cujs/personal-agents/krishan_hard1/remembers_pairing_key.yaml
-michelin subjects/agy cujs/personal-agents/krishan_hard1/remembers_pairing_key.yaml
+michelin run --bypass-permissions subjects/claude_code cujs/personal-agents/krishan_hard1/remembers_pairing_key.yaml
+michelin run --bypass-permissions subjects/agy cujs/personal-agents/krishan_hard1/remembers_pairing_key.yaml
 ```
 
 For gemini-4-hydrogen, copy `subjects/agy` and change the model name in `howtorun.md`

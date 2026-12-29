@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { KILL_GRACE_S, command, llm, parseCliOutput, toSession } from "../src/llm/models.ts";
+import { KILL_GRACE_S, command, llm, parseCliOutput, toSession, type CallOpts } from "../src/llm/models.ts";
 import { SETUP } from "../src/llm/schemas.ts";
 
 const base = [
@@ -15,7 +15,7 @@ const base = [
   "--effort",
   "high",
   "--permission-mode",
-  "bypassPermissions",
+  "default",
   "--setting-sources",
   "user",
   "--strict-mcp-config",
@@ -29,6 +29,11 @@ test("claude models go through the CLI with --effort, no settings files, no MCP,
     "--model",
     "claude-fable-5-2",
   ]);
+});
+
+test("no permission bypass by default, judges included; bypass: true opts in", () => {
+  const mode = (opts?: CallOpts) => command({ model: "m", effort: "low" }, opts)[1][6];
+  assert.deepEqual([mode(), mode({ tools: "" }), mode({ bypass: true })], ["default", "default", "bypassPermissions"]);
 });
 
 test("a role schema is passed as --json-schema", () => {

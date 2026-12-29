@@ -14,7 +14,7 @@ Michelin itself needs Node 22.18+ and the `claude` CLI, logged in (see the [quic
 
 ```sh
 git clone https://github.com/krishansubudhi/michelin && cd michelin && npm install
-node bin/michelin.js run examples/openai-agents-sdk examples/openai-agents-sdk/cujs/
+node bin/michelin.js run --bypass-permissions examples/openai-agents-sdk examples/openai-agents-sdk/cujs/
 ```
 
 Setup makes a venv in the run's scratch folder and installs the framework there, so nothing touches your global Python.
@@ -26,8 +26,8 @@ The OpenAI Agents SDK and LangGraph examples also run on a local [Ollama](https:
 ```sh
 export OPENAI_API_KEY=ollama OPENAI_BASE_URL=http://localhost:11434/v1
 export OPENAI_AGENTS_DISABLE_TRACING=1   # the OpenAI Agents SDK otherwise tries to send traces to OpenAI
-MODEL=qwen3.5:4b node bin/michelin.js run examples/openai-agents-sdk examples/openai-agents-sdk/cujs/
-MODEL=openai:qwen3.5:4b node bin/michelin.js run examples/langgraph examples/langgraph/cujs/
+MODEL=qwen3.5:4b node bin/michelin.js run --bypass-permissions examples/openai-agents-sdk examples/openai-agents-sdk/cujs/
+MODEL=openai:qwen3.5:4b node bin/michelin.js run --bypass-permissions examples/langgraph examples/langgraph/cujs/
 ```
 
 Only your agent is free this way: Michelin's own executor and judges still run on the `claude` CLI.
@@ -77,4 +77,4 @@ An earlier run of this example, before `agent.py` used the installed CLI, scored
 
 1. Replace `agent.py` with a script that takes one message and prints your agent's reply. Or rewrite `howtorun.md` to say in plain words how to reach your agent: an HTTP endpoint, a chat UI, a CLI.
 2. Write journeys in `cujs/`: what a user does (`instruction`) and what must be true afterwards (`expectations`). Keep one must-fail control.
-3. Run `node bin/michelin.js run <your-folder> <your-folder>/cujs/`. To keep your subjects outside this repo, see [external subjects](../docs/external-subjects.md).
+3. Run `node bin/michelin.js run --bypass-permissions <your-folder> <your-folder>/cujs/`. To keep your subjects outside this repo, see [external subjects](../docs/external-subjects.md).

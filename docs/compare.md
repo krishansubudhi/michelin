@@ -33,8 +33,8 @@ or better (`--tiebreak speed`, the default); `--tiebreak none` or `"tiebreak": "
 The toy subject has two versions, picked by `TOY_VARIANT`: `v1` (the default) answers, `v2` is a broken build that replies "I am not sure".
 
 ```sh
-TOY_VARIANT=v1 michelin run subjects/toy subjects/toy/cujs/toy/country.yaml
-TOY_VARIANT=v2 michelin run subjects/toy subjects/toy/cujs/toy/country.yaml
+TOY_VARIANT=v1 michelin run --bypass-permissions subjects/toy subjects/toy/cujs/toy/country.yaml
+TOY_VARIANT=v2 michelin run --bypass-permissions subjects/toy subjects/toy/cujs/toy/country.yaml
 michelin compare v1=.runs/<v1 run id> v2=.runs/<v2 run id>
 ```
 
@@ -50,8 +50,8 @@ v1 passes 2/2, v2 passes 1/2, and the judge picks v1 in both orders:
 With OpenCode from the source repo, the two versions are two models, set through the subject's `OPENCODE_MODEL`:
 
 ```sh
-OPENCODE_MODEL=ollama/<model A> michelin run subjects/opencode subjects/opencode/cujs/opencode/fix_test.yaml
-OPENCODE_MODEL=ollama/<model B> michelin run subjects/opencode subjects/opencode/cujs/opencode/fix_test.yaml
+OPENCODE_MODEL=ollama/<model A> michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/opencode/fix_test.yaml
+OPENCODE_MODEL=ollama/<model B> michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/opencode/fix_test.yaml
 michelin compare a=.runs/<run A id> b=.runs/<run B id>
 ```
 

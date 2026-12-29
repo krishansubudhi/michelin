@@ -7,15 +7,16 @@ description: "Evaluate an agent or program end to end with Michelin (npm micheli
 
 Michelin runs critical user journeys (CUJs) against a program. Each role is a `claude -p` call: a constructor follows
 setup, the executor drives the program and records evidence, a destructor tears down, and blind judges score each
-expectation from that evidence alone. It needs Node 22.18+ and the `claude` CLI, logged in. Every role runs with
-`bypassPermissions`, so run subjects you don't trust in a sandbox.
+expectation from that evidence alone. It needs Node 22.18+ and the `claude` CLI, logged in. A run needs
+`--bypass-permissions`: setup, the executor and teardown then run commands with no permission checks, so ask the user
+first, and run subjects you don't trust in a sandbox or VM. Without the flag a run stops before any model call.
 
 ## Install
 
 ```sh
 npm install -g github:krishansubudhi/michelin
 mkdir my-evals && cd my-evals && michelin init   # michelin.json + the toy subject in subjects/toy
-michelin run                                     # toy-country passes; toy-name, the must-fail control, fails
+michelin run --bypass-permissions                # toy-country passes; toy-name, the must-fail control, fails
 ```
 
 The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
@@ -72,7 +73,7 @@ Plain markdown, no `#` title line, in `subjects/<name>/`. Copy `subjects/claude_
 ## Write a CUJ
 
 A CUJ for one subject goes in `subjects/<name>/cujs/`. A suite any agent can take goes in `cujs/<suite>/` and runs
-against any subject: `michelin run subjects/claude_code cujs/sanity/`.
+against any subject: `michelin run --bypass-permissions subjects/claude_code cujs/sanity/`.
 
 Keys: `instruction`, `timeout_s` and `expectations` are required. `story` (a note for humans) and `needs` (names
 from `<cujs folder>/needs.md` that a subject answers with the same `##` heading in `howtorun.md`) are optional. Any
@@ -108,8 +109,8 @@ A full example with a server and hidden data: `cujs/personal-agents/krishan_hard
 ## Check your work
 
 ```sh
-michelin run subjects/<name> cujs/sanity/   # p_ cases must pass, f_ cases must fail
-michelin run subjects/<name> <your cuj>.yaml
+michelin run --bypass-permissions subjects/<name> cujs/sanity/   # p_ cases must pass, f_ cases must fail
+michelin run --bypass-permissions subjects/<name> <your cuj>.yaml
 ```
 
 `f_sandbox` passing means the agent started without `michelin-sandboxed`. Then read `executor.json`: did the
@@ -119,12 +120,12 @@ on a strong agent and once on a weak one. A case both pass or both fail tells yo
 ## Run
 
 ```sh
-michelin run subjects/myapp subjects/myapp/cujs/          # every *.yaml in the folder, each on a fresh start
-michelin run subjects/myapp subjects/myapp/cujs/login.yaml --runs 3
+michelin run --bypass-permissions subjects/myapp subjects/myapp/cujs/          # every *.yaml in the folder, each on a fresh start
+michelin run --bypass-permissions subjects/myapp subjects/myapp/cujs/login.yaml --runs 3
 ```
 
 It prints one `PASS`/`FAIL` line per CUJ, the `run dir:` and report.html as a `file://` URL. `michelin run --help`
-lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`, `--fail-on-fail`).
+lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`, `--fail-on-fail`, `--bypass-permissions`).
 
 ## Read the result and fix
 

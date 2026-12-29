@@ -37,6 +37,8 @@ export type Settings = {
   judge: Pick[];
   /** How the judges are used this run, from the command line, never the file; recorded in run.json. */
   judging?: Judging;
+  /** True with --bypass-permissions, never from the file: setup, executor and teardown run with no permission checks. */
+  bypass?: boolean;
 };
 
 /** The built-in defaults: defaults/settings.json in this package, wherever it is installed. */
@@ -241,16 +243,23 @@ export function sandboxHideEnv(dirs: string[], cwd: string, home: string, env: s
  *
  * @param opts settingsPath: the --settings file, e.g. "my.json" (relative to cwd); omitted: cwd/michelin.json if it
  *             exists, else defaults alone. flags: from the command line, e.g. {runs: 2}. cwd: the folder holding
- *             michelin.json, e.g. process.cwd(). judging: how the judges are used, e.g. {all: false, baselines: []}.
+ *             michelin.json, e.g. process.cwd(). judging: how the judges are used, e.g. {all: false, baselines: []};
+ *             bypass (true with --bypass-permissions) rides along with it.
  * @returns    The resolved config, with judging on its settings if given. Also sets MICHELIN_SANDBOX_HIDE in this
  *             process's environment (sandboxHideEnv), for the roles it starts.
  * @throws     If a file is missing (only a named --settings file), not valid JSON, or holds a bad field.
  */
-export function loadConfig(opts: { settingsPath?: string; flags: Flags; cwd: string; judging?: Judging }): Config {
-  const { settingsPath, flags, cwd, judging } = opts;
+export function loadConfig(opts: {
+  settingsPath?: string;
+  flags: Flags;
+  cwd: string;
+  judging?: Judging;
+  bypass?: boolean;
+}): Config {
+  const { settingsPath, flags, cwd, judging, bypass } = opts;
   const path = settingsPath ? resolve(cwd, settingsPath) : resolve(cwd, "michelin.json");
   const file = settingsPath || existsSync(path) ? readJson(path) : {};
   const c = resolveSettings(loadSettings(), file, flags, path);
   process.env.MICHELIN_SANDBOX_HIDE = sandboxHideEnv(c.sandboxHide, cwd, homedir(), process.env.MICHELIN_SANDBOX_HIDE);
-  return judging ? { ...c, settings: { ...c.settings, judging } } : c;
+  return judging ? { ...c, settings: { ...c.settings, judging, ...(bypass ? { bypass } : {}) } } : c;
 }

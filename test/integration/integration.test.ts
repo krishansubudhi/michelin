@@ -15,7 +15,10 @@ import { join } from "node:path";
  * @returns    code: exit status; dir: the run folder (from the first stdout line, "run dir: <dir> (tail -f ...)"); run: its run.json.
  */
 function runRunner(args: string[]) {
-  const p = spawnSync("node", ["src/run/runner.ts", ...args], { encoding: "utf8", timeout: 30 * 60 * 1000 });
+  const p = spawnSync("node", ["src/run/runner.ts", "--bypass-permissions", ...args], {
+    encoding: "utf8",
+    timeout: 30 * 60 * 1000,
+  });
   const dir = /^run dir: (\S+)/.exec(p.stdout.split("\n")[0])?.[1] ?? "";
   assert.ok(dir.startsWith(".runs"), `no run folder in stdout: ${p.stdout}\n${p.stderr}`);
   console.log(`# ${args.join(" ")} -> exit ${p.status}, ${join(dir, "report.html")}`);

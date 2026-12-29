@@ -41,7 +41,7 @@ function unlessExists(path: string, verb: string, make: () => void): string {
  * @param cwd     The project folder, e.g. process.cwd().
  * @param pkgRoot The michelin package's root, holding subjects/toy, e.g. PKG_ROOT.
  * @returns       The lines it printed, paths absolute, e.g. ["wrote /proj/michelin.json", "kept existing /proj/subjects/toy",
- *                "next: michelin run"].
+ *                "next: michelin run --bypass-permissions"].
  */
 export function init(cwd: string, pkgRoot: string): string[] {
   const config = resolve(cwd, "michelin.json");
@@ -51,7 +51,7 @@ export function init(cwd: string, pkgRoot: string): string[] {
     unlessExists(toy, "copied the toy subject to", () =>
       cpSync(join(pkgRoot, "subjects", "toy"), toy, { recursive: true }),
     ),
-    "next: michelin run",
+    "next: michelin run --bypass-permissions",
   ];
   for (const l of lines) console.log(l);
   return lines;

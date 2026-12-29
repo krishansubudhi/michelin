@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The runner: one program that takes a subject from construction to destruction.
 //
-//   node src/run/runner.ts subjects/toy subjects/toy/cujs/toy/country.yaml   (--help for usage; `michelin` via bin/michelin.js; a folder instead of the .yaml runs every *.yaml in it, sorted, each a fresh run)
+//   node src/run/runner.ts subjects/toy subjects/toy/cujs/toy/country.yaml --bypass-permissions   (--help for usage; `michelin` via bin/michelin.js; a folder instead of the .yaml runs every *.yaml in it, sorted, each a fresh run)
 // Test: npm test (no LLM, ~1 s). Live: the command above (one CUJ end to end). `michelin init`: init.ts; `michelin compare`: compare.ts; `michelin combine`: report/combine.ts.
 // CUJ files or folders come from the command line or michelin.json's cujs; with none it prints usage and an error to stderr and exits 2 before any setup. Steps (spec line 4):
 //   a. constructor LLM reads <subject>/setup.md, runs it                    (once; Setup, schemas.ts)
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 import { loadConfig, type Settings } from "./settings.ts";
 import { agentFromEnv, type Agent } from "./agent.ts";
 import type { Run } from "./runjson.ts";
-import { helpText, parseCli, pickTargets, runMain } from "./cli.ts";
+import { NEEDS_BYPASS, helpText, parseCli, pickTargets, runMain } from "./cli.ts";
 import { PKG_ROOT, init } from "./init.ts";
 import { llm, claudeVersion, toSession, type Llm, type Pick } from "../llm/models.ts";
 import { judgeCuj } from "../llm/judge.ts";
@@ -177,7 +177,7 @@ type RoleCall = {
 async function callRole<T>(ctx: Ctx, run: Run, role: RoleCall): Promise<Checked<T>> {
   const { label, pick, prompt, schema, file, timeoutS, scratch } = role;
   appendFileSync(join(ctx.dir, "llm.log"), `${new Date().toISOString()} role ${label}\n`);
-  const r = await ctx.llm(pick, prompt, { timeoutS, schema, ...(scratch ? { scratch } : {}) });
+  const r = await ctx.llm(pick, prompt, { timeoutS, schema, scratch, bypass: ctx.settings.bypass });
   const c = check<T>(schema, r.data, r.error);
   run.sessions[label] = toSession(pick, r, c.ok ? null : c.error);
   run.outputs[label] = file;
@@ -365,7 +365,7 @@ async function runOnce(
 
 /**
  * The program: parse args (init, compare and combine go to init.ts, compare.ts and combine.ts), load config and CUJs, then one run per CUJ (runGroups), all `runs` times.
- * Holds the run lock (<tmp>/michelin-<user>/run.lock, or $MICHELIN_TMP/run.lock) for all of it, waiting for any other live run first (runlock.ts).
+ * Holds the run lock (<tmp>/michelin-<user>/run.lock, or $MICHELIN_TMP/run.lock) for all of it, waiting for any other live run first (runlock.ts); without --bypass-permissions it stops before that.
  * Ends with a PASS/FAIL line per CUJ and the total; exits 1 if any setup failed, 3 with --fail-on-fail if any CUJ did not pass.
  */
 async function main() {
@@ -380,14 +380,14 @@ async function main() {
   const files = expandCujs(picked);
   checkUniqueIds(files);
   const loaded = files.map((p) => [p, loadCuj(p)] as const);
-  const groups = runGroups(loaded);
+  if (!settings.bypass) throw new Error(NEEDS_BYPASS);
   prepareBrowser(subject, loaded, PKG_ROOT); // fail fast on a missing browser tool; puts ours on PATH
   const runs: Run[] = [];
   const release = await acquireRunLock(lockFor(subject)); // one run per subject: setup may pick ports by scanning (runlock.ts)
   try {
     const parent = makeUniqueDir(join(".runs", new Date().toISOString().replace(/[:.]/g, "-"))); // one folder per command
     for (let i = 0; i < times; i++)
-      for (const group of groups) runs.push(await runOnce(parent, subject, settings, group));
+      for (const group of runGroups(loaded)) runs.push(await runOnce(parent, subject, settings, group));
   } finally {
     release();
   }
