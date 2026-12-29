@@ -52,7 +52,7 @@ uv venv --python 3.14 "$hermes_venv"
 uv pip install --python "$hermes_venv/bin/python" --editable "$hermes_src"
 export HERMES_BIN="$hermes_venv/bin/hermes"
 export HERMES_MODEL=qwen3.5:4b
-michelin run --settings reports/hermes-local-2026-12-21/michelin.json --runs 5 subjects/hermes subjects/hermes/cujs/hermes/
+michelin run --bypass-permissions --settings reports/hermes-local-2026-12-21/michelin.json --runs 5 subjects/hermes subjects/hermes/cujs/hermes/
 ```
 
 A follow-up can save the full stdout of both Hermes commands before judging, compare it with the recorded steps, and test the models and runtimes named in the upstream reports.

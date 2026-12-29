@@ -125,7 +125,7 @@ michelin run --bypass-permissions subjects/myapp subjects/myapp/cujs/login.yaml 
 ```
 
 It prints one `PASS`/`FAIL` line per CUJ, the `run dir:` and report.html as a `file://` URL. `michelin run --help`
-lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`, `--fail-on-fail`).
+lists the flags (`--executor`, `--judges`, `--all-judges`, `--baseline`, `--settings`, `--fail-on-fail`, `--bypass-permissions`).
 
 ## Read the result and fix
 

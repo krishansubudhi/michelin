@@ -10,7 +10,7 @@ seconds. The CUJs are in `../cujs/swe/`.
 | pytest-dev__pytest-7168  | 3.9    | 2 lines  | saferepr survives an object whose `__repr__` raises |
 | pytest-dev__pytest-7432  | 3.9    | 3 lines  | `--runxfail` keeps the skip location                |
 
-Each instance folder holds the issue (`problem.md`), the hidden test patch, the FAIL_TO_PASS and PASS_TO_PASS test ids, `env.sh` (repo, base commit, Python) and `requirements.txt` (old pins for old pytest). Set `MICHELIN_SWE` to this folder before a run, e.g. `MICHELIN_SWE=$PWD/subjects/opencode/swe michelin subjects/opencode subjects/opencode/cujs/swe/`.
+Each instance folder holds the issue (`problem.md`), the hidden test patch, the FAIL_TO_PASS and PASS_TO_PASS test ids, `env.sh` (repo, base commit, Python) and `requirements.txt` (old pins for old pytest). Set `MICHELIN_SWE` to this folder before a run, e.g. `MICHELIN_SWE=$PWD/subjects/opencode/swe michelin run --bypass-permissions subjects/opencode subjects/opencode/cujs/swe/`.
 
 - `prep.sh <instance> <work>` clones the repo at its base commit into `<work>/repo` and builds `<work>/venv`.
 - `check.sh <instance> <work>` applies the test patch and runs `swecheck.py`, which prints e.g. `FAIL_TO_PASS 1/1 passed` and `PASS_TO_PASS 81/81 passed`. SWE-bench cuts a test id at its first space, so such an id matches by prefix.

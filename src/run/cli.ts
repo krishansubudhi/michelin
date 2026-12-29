@@ -50,7 +50,7 @@ Settings come from flags, then ./michelin.json (any subset of constructor, execu
 runs, pair_judges, tiebreak, sandbox_hide), then the built-in defaults/settings.json; a --settings file replaces
 ./michelin.json.
 A subject, CUJ or settings path that does not exist as given is looked up under each folder in MICHELIN_SUBJECTS
-(colon-separated), e.g. MICHELIN_SUBJECTS=~/my-subjects michelin run my-app my-app/cujs/smoke/
+(colon-separated), e.g. MICHELIN_SUBJECTS=~/my-subjects michelin run --bypass-permissions my-app my-app/cujs/smoke/
 example: michelin run subjects/toy subjects/toy/cujs/toy/country.yaml --bypass-permissions`;
 
 /** Printed by `michelin compare --help`, and under a compare usage error. */
