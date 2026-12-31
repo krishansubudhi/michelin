@@ -131,7 +131,7 @@ All 12 are in [`subjects/coding-agents/cujs/`](../subjects/coding-agents/cujs), 
 
 ## Reproduce
 
-From a clone of this repo, with `michelin` installed (`npm install -g github:krishansubudhi/michelin`, or use `node bin/michelin.js`) and the agent CLI logged in. The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release. Each row is two runs, one per CUJ folder:
+From a clone of this repo, with `michelin` installed (`npm install -g github:krishansubudhi/michelin`, or use `node bin/michelin.js`) and the agent CLI logged in. From npm, use `npm install -g michelin-eval@^0.2.0`: npm versions before 0.2.0 bypass permission checks on every call. Each row is two runs, one per CUJ folder:
 
 ```sh
 C=subjects/coding-agents/cujs

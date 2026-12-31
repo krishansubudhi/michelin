@@ -19,7 +19,7 @@ mkdir my-evals && cd my-evals && michelin init   # michelin.json + the toy subje
 michelin run --bypass-permissions                # toy-country passes; toy-name, the must-fail control, fails
 ```
 
-The npm package `michelin-eval` is currently at 0.1.3 and lags this repo, so install from GitHub until the next npm release.
+From npm, use `npm install -g michelin-eval@^0.2.0`: npm versions before 0.2.0 bypass permission checks on every call.
 
 ## Words
 

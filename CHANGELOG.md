@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - **Breaking:** no role runs with `bypassPermissions` by default any more. `michelin run` needs the new `--bypass-permissions` flag to let setup, the executor and teardown run commands without permission checks; without it the run stops before any model call with one line saying why (exit 1). Judges, in `run` and `compare`, never bypass.
 - `michelin run --fail-on-fail` exits 3 when any CUJ fails or is not judged, so a CI step can block on it. A failed setup still exits 1. Without the flag nothing changes: failing CUJs exit 0.
 - Broken lines in an executor's `journey.jsonl` are still skipped, but the status now counts them, e.g. `error: timeout after 20s (partial journey: 3 steps, 1 broken line skipped)`. Blank lines and a last line cut off mid-write are not counted.
 
 ## 0.1.4
+
+Tagged on GitHub; never published to npm.
 
 - Released from GitHub Actions with npm trusted publishing (OIDC) and provenance: `.github/workflows/release.yml` publishes on a `v*.*.*` tag after `npm ci` and `npm test`, with no npm token.
 - `michelin combine <run-dir>...`: one HTML page over many finished runs, e.g. the same CUJs across several agents or models. `--out` names the file (default `./combined-report.html`), `--title` the heading.
