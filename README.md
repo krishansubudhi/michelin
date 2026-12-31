@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/krishansubudhi/michelin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krishansubudhi/michelin/actions/workflows/ci.yml)
 
-**Michelin evaluates a whole agent system on real user journeys: you write what a user does and what should be true afterwards, an LLM drives your agent through it, and blind LLM judges score the recorded evidence.**
+**Test your AI agent the way a user uses it.** Write what a user does and what should be true afterwards. An LLM drives your agent through it, and blind LLM judges score the recorded evidence.
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![node >=22.18](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](https://nodejs.org)
+
+![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/michelin-run.gif)
 
 ## Quickstart
 
@@ -14,7 +16,7 @@ Needs Node 22.18+, `python3` and the [`claude` CLI](https://docs.anthropic.com/e
 npm install -g github:krishansubudhi/michelin
 mkdir my-evals && cd my-evals
 michelin init     # michelin.json and the toy subject
-michelin run --bypass-permissions   # about a minute; the flag is explained below
+michelin run --bypass-permissions   # about a minute; read about the flag below first
 ```
 
 From npm, use `npm install -g michelin-eval@^0.2.0`: npm versions before 0.2.0 bypass permission checks on every call.
@@ -27,7 +29,9 @@ total: 1/2 CUJs passed
 
 A CUJ (critical user journey) is one test case: what a user does and what should be true afterwards. `toy-name` is the must-fail control, so that FAIL is the healthy result. The report is `.runs/<runid>/<cuj-id>/report.html`.
 
-Every role is a `claude -p` call. Setup, the executor and teardown run your subject's commands through Bash, and Claude Code's permission checks refuse those when nobody is there to approve them. So a plain `michelin run` stops before any model call and says so. `--bypass-permissions` is the opt-in: those three roles then run with `bypassPermissions`, no checks at all, so use it on subjects you trust, or in a sandbox or a VM. Judges have no tools and never get it. A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome; `playwright-cli` ships with Michelin, and a run checks both before it starts.
+**About `--bypass-permissions`:** it turns off Claude Code's permission checks for setup, the executor and teardown, which run your subject's commands and have nobody to approve them. Use it only on subjects you trust, or in a sandbox or VM. Judges have no tools and never get it. Without the flag, `michelin run` stops before any model call and says so.
+
+A subject that drives a web page (its howtorun names `playwright-cli` or `skills/browser`) also needs Google Chrome. `playwright-cli` ships with Michelin, and a run checks both before it starts.
 
 **Built on LangGraph, the OpenAI Agents SDK or the Claude Agent SDK?** [`examples/`](https://github.com/krishansubudhi/michelin/tree/main/examples) has a copyable agent and three journeys for each, including a must-fail control.
 
@@ -41,9 +45,7 @@ We tested three open source coding agents on 2026-12-24 and posted the results o
 
 Independent tests, mostly with a scripted endpoint instead of a real model. Tables and limits: [docs/findings-2026-12.md](https://github.com/krishansubudhi/michelin/blob/main/docs/findings-2026-12.md).
 
-## What a run looks like
-
-![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/michelin-run.gif)
+## Reports
 
 **Evaluate one agent**
 
