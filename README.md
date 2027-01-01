@@ -4,6 +4,8 @@
 
 **Test your AI agent the way a user uses it.** Write what a user does and what should be true afterwards. An LLM drives your agent through it, and blind LLM judges score the recorded evidence.
 
+**Thinking of switching your agent's model?** Get a [free blind verdict](#free-model-switch-verdict-5-a-week): we run the old and new model on your task and post the report.
+
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![node >=22.18](https://img.shields.io/badge/node-%3E%3D22.18-brightgreen)](https://nodejs.org)
 
 ![michelin run on the toy subject: a passing journey, the must-fail control failing as it should, then the run report](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/michelin-run.gif)
@@ -54,6 +56,8 @@ Independent tests, mostly with a scripted endpoint instead of a real model. Tabl
 **Compare two**
 
 ![A Michelin compare report: Qwen 3.8 27B beats Gemma 4 26B 4-0-1 on five SWE-bench Lite tasks, judged blind](https://raw.githubusercontent.com/krishansubudhi/michelin/main/docs/compare-report.png)
+
+Five easy tasks, one judge and unequal rerun settings: this shows the report, it is not a model ranking ([limits](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/RESULTS.md)).
 
 OpenCode on Qwen 3.8 27B vs Gemma 4 26B, five SWE-bench Lite tasks, judged blind to the tests: [results](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/RESULTS.md), [reproduce it](https://github.com/krishansubudhi/michelin/blob/main/subjects/opencode/README.md).
 
